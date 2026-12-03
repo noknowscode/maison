@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Microsoft.UI.Dispatching;
 using Uno.Extensions.Navigation;
 using Uno.Extensions.Toolkit;
 
@@ -158,7 +159,7 @@ public sealed partial class HomeViewModel : ObservableObject
     /// <summary>Every change goes through here. While previewing the coming weeks nothing is saved, so no history is dated in the future.</summary>
     void Save(HearthState s)
     {
-        if (Previewing) { Note = ReadOnlyNote; return; }
+        if (Previewing) { Confirm(ReadOnlyNote, false); return; }
         _store.Save(s);
     }
     const string ReadOnlyNote = "Preview is read-only. Tap Back to today to make changes.";
@@ -166,17 +167,61 @@ public sealed partial class HomeViewModel : ObservableObject
     /// <summary>The row's main action, which is also the Next card's.</summary>
     void Act(Scored s)
     {
-        var id = s.Item.Id;
+        var id = s.Item.Id; var n = s.Item.Name; var d = s.Item.Domain;
         switch (s.Item)
         {
-            case CareItem: Save(Actions.MarkDone(S, id, Today)); break;
-            case BillItem: Save(Actions.MarkPaid(S, id, Today)); break;
-            case SlipItem: Save(Actions.Receive(S, id)); break;
-            case ProjectItem p when p.Steps.Length > 0: Save(Actions.TickNext(S, id, Today)); break;
-            case SetAsideItem t when t.SetAside is decimal a && Scoring.ExpectedAside(t, Today) - a > 0: Save(Actions.AddAside(S, id, Scoring.ExpectedAside(t, Today) - a)); break;
-            case SetAsideItem t when t.SetAside != null: Save(Actions.PaidInstalment(S, id, Today)); break;
+            case CareItem: Commit(Actions.MarkDone(S, id, Today), $"{n} done", d); break;
+            case BillItem: Commit(Actions.MarkPaid(S, id, Today), $"{n} paid", d); break;
+            case SlipItem: Commit(Actions.Receive(S, id), $"{n} received", d); break;
+            case ProjectItem p when p.Steps.Length > 0:
+                var step = p.Steps.FirstOrDefault(x => x.Done == null)?.Text;
+                Commit(Actions.TickNext(S, id, Today), step is { Length: > 0 } ? $"{step}: done" : $"{n}: step done", d); break;
+            case SetAsideItem t when t.SetAside is decimal a && Scoring.ExpectedAside(t, Today) - a > 0:
+                var add = Scoring.ExpectedAside(t, Today) - a;
+                Commit(Actions.AddAside(S, id, add), $"{Words.Money(add)} set aside", d); break;
+            case SetAsideItem t when t.SetAside != null: Commit(Actions.PaidInstalment(S, id, Today), $"{n} instalment paid", d); break;
             default: Focus(s.Item.Domain.ToString()); Edit(s.Item); break;
         }
+    }
+
+    // ---------- the confirmation line, with Undo (S1) ----------
+    HearthState? _undo;
+    DispatcherQueueTimer? _toastTimer;
+    [ObservableProperty] public partial string Toast { get; set; } = "";
+    [ObservableProperty] public partial bool CanUndo { get; set; }
+
+    /// <summary>Save a change, then say what moved, with Undo for five seconds. Undo restores the state from before this change.</summary>
+    void Commit(HearthState next, string what, Domain domain)
+    {
+        if (Previewing) { Confirm(ReadOnlyNote, false); return; }
+        var before = S;
+        _store.Save(next); // Changed runs Refresh, so the scores below are the new ones
+        var d = _score.Of(domain).Score is double ds ? $" · {domain} {Math.Round(ds)}" : "";
+        Confirm($"{what}{d} · Home {ScoreText}", true);
+        _undo = before;
+    }
+
+    void Confirm(string text, bool undo)
+    {
+        Toast = text; CanUndo = undo; _undo = null;
+        if (_toastTimer == null)
+        {
+            _toastTimer = (DispatcherQueue.GetForCurrentThread() ?? App.Ui!).CreateTimer();
+            _toastTimer.IsRepeating = false;
+            _toastTimer.Tick += (_, _) => { Toast = ""; CanUndo = false; _undo = null; };
+        }
+        _toastTimer.Stop();
+        _toastTimer.Interval = TimeSpan.FromSeconds(undo ? 5 : 3);
+        _toastTimer.Start();
+    }
+
+    [RelayCommand]
+    void Undo()
+    {
+        if (_undo is not { } before) return;
+        _undo = null;
+        _store.Save(before);
+        Confirm("Undone.", false);
     }
 
     // ---------- forms ----------
@@ -208,7 +253,7 @@ public sealed partial class HomeViewModel : ObservableObject
         {
             var h1 = home with { PowerSource = PowerSource.Meter };
             var (it1, _) = Seed.Apply(h1, S.Items, Today);
-            Save(S with { Home = h1, Items = it1 });
+            Commit(S with { Home = h1, Items = it1 }, "Back to reading the meter", Domain.Power);
             return;
         }
         Connecting = true;
@@ -218,7 +263,7 @@ public sealed partial class HomeViewModel : ObservableObject
         var (it2, _) = Seed.Apply(h2, S.Items, Today);
         var next = S with { Home = h2, Items = it2 };
         next = Actions.Do(next, "power.usage", i => i is UsageItem u ? u with { Daily = Simulate.Daily(h2, u.BudgetKwh, Today) } : i);
-        Save(next);
+        Commit(next, "Connected to Hydro-Québec (simulated)", Domain.Power);
     }
 
     void Edit(Item item)
@@ -235,8 +280,8 @@ public sealed partial class HomeViewModel : ObservableObject
                     var due = v.Due is DateTimeOffset d ? DateOnly.FromDateTime(d.Date) : b.Due;
                     var (id, s0) = IdFor(b, "bills");
                     var nb = b with { Id = id, Name = v.Name.Trim(), Amount = amt, Due = due, Autopay = v.Autopay, EveryMonths = FormViewModel.BillChoices[v.BillEvery].Months, Edited = true, Estimated = false };
-                    Save(Actions.Upsert(s0, nb)); Done(); return null;
-                }, Done, isNew ? null : () => { Save(Actions.Remove(S, b.Id)); Done(); })
+                    Commit(Actions.Upsert(s0, nb), $"{nb.Name} {(isNew ? "added" : "saved")}", nb.Domain); Done(); return null;
+                }, Done, isNew ? null : () => { Commit(Actions.Remove(S, b.Id), $"{b.Name} deleted", b.Domain); Done(); })
                 { Name = b.Name, Amount = b.Amount > 0 ? FormViewModel.Num(b.Amount) : "", Due = new DateTimeOffset(b.Due.ToDateTime(TimeOnly.MinValue)), Autopay = b.Autopay, BillEvery = Array.FindIndex(FormViewModel.BillChoices, c => c.Months == b.EveryMonths) is var bi && bi >= 0 ? bi : 0 };
                 if (b.Estimated) f.Note = "Hearth estimated this one. Set your own amount and date.";
                 break;
@@ -250,8 +295,8 @@ public sealed partial class HomeViewModel : ObservableObject
                         Id = id, Name = v.Name.Trim(), Noun = isNew || v.Name.Trim() != c.Name ? null : c.Noun, Stakes = (Stakes)(v.Stakes + 1), Edited = true,
                         EveryDays = keepWindows ? null : FormViewModel.EveryChoices[v.Every].Days, Windows = keepWindows ? c.Windows : ImmutableArray<MonthDay>.Empty,
                     };
-                    Save(Actions.Upsert(s0, nc)); Done(); return null;
-                }, Done, isNew ? null : () => { Save(Actions.Remove(S, c.Id)); Done(); })
+                    Commit(Actions.Upsert(s0, nc), $"{nc.Name} {(isNew ? "added" : "saved")}", nc.Domain); Done(); return null;
+                }, Done, isNew ? null : () => { Commit(Actions.Remove(S, c.Id), $"{c.Name} deleted", c.Domain); Done(); })
                 { Name = c.Name, Stakes = (int)c.Stakes - 1, Every = EveryIndex(c) };
                 if (!c.Windows.IsDefaultOrEmpty) f.Note = "Due by " + string.Join(" and ", c.Windows.Select(w => w.ToString())) + " each year. Picking a different repeat replaces those dates.";
                 break;
@@ -262,8 +307,8 @@ public sealed partial class HomeViewModel : ObservableObject
                     var days = v.TargetChoices[v.Target].Days;
                     var target = v.Target == 0 ? null : days < 0 ? p.Target : (DateOnly?)Today.AddDays(days);
                     var np = p with { Id = id, Name = v.Name.Trim(), Size = (ProjectSize)v.Size, Target = target, Edited = true, Steps = v.Steps.Select(x => new Step(x.Id, x.Text.Trim(), x.Done)).Where(x => x.Text.Length > 0).ToImmutableArray() };
-                    Save(Actions.Upsert(s0, np)); Done(); return null;
-                }, Done, isNew ? null : () => { Save(Actions.Remove(S, p.Id)); Done(); })
+                    Commit(Actions.Upsert(s0, np), $"{np.Name} {(isNew ? "added" : "saved")}", np.Domain); Done(); return null;
+                }, Done, isNew ? null : () => { Commit(Actions.Remove(S, p.Id), $"{p.Name} deleted", p.Domain); Done(); })
                 { Name = p.Name, Size = (int)p.Size };
                 if (p.Target is DateOnly tg) { f.TargetChoices.Insert(1, ("By " + Words.Date(tg), -1)); f.Target = 1; }
                 f.LoadSteps(p.Steps);
@@ -274,7 +319,7 @@ public sealed partial class HomeViewModel : ObservableObject
                 {
                     if (!v.TryKwh(out var kwh)) return "Enter the number on the meter, in kWh.";
                     if (!Actions.ReadingOk(S, Today, kwh)) return "That's lower than your last reading. Meters only count up: check the number.";
-                    Save(Actions.LogReading(S, Today, kwh)); Done(); return null;
+                    Commit(Actions.LogReading(S, Today, kwh), $"Reading of {FormViewModel.Kwhs(kwh)} kWh saved", Domain.Power); Done(); return null;
                 }, Done);
                 f.Note = m.Readings.IsDefaultOrEmpty ? "Read the meter today and again in a week: Hearth works out your monthly use from the two." : $"Last reading {FormViewModel.Kwhs(m.Readings[^1].Kwh)} kWh, {Words.Ago(Today.DayNumber - m.Readings[^1].On.DayNumber)}.";
                 break;
@@ -282,7 +327,7 @@ public sealed partial class HomeViewModel : ObservableObject
                 f = new FormViewModel("budget", "Monthly budget", v =>
                 {
                     if (!v.TryKwh(out var kwh) || kwh <= 0) return "Enter a monthly budget in kWh.";
-                    Save(Actions.Do(S, u.Id, i => ((UsageItem)i) with { BudgetKwh = kwh, BudgetEstimated = false, Edited = true })); Done(); return null;
+                    Commit(Actions.Do(S, u.Id, i => ((UsageItem)i) with { BudgetKwh = kwh, BudgetEstimated = false, Edited = true }), "Budget saved", Domain.Power); Done(); return null;
                 }, Done)
                 { Kwh = FormViewModel.Num(u.BudgetKwh) };
                 f.Note = u.BudgetEstimated ? "Hearth suggested this from your home and heating. The same month last year on your bill is a better budget." : "";
@@ -292,7 +337,7 @@ public sealed partial class HomeViewModel : ObservableObject
                 f = new FormViewModel("solar", "Solar output", v =>
                 {
                     if (!v.TryKwh(out var kwh)) return "Enter last month's output in kWh, from your inverter app.";
-                    Save(Actions.LogSolar(S, month, kwh)); Done(); return null;
+                    Commit(Actions.LogSolar(S, month, kwh), "Solar output saved", Domain.Power); Done(); return null;
                 }, Done);
                 f.Note = $"Expected for {month:MMMM}: about {FormViewModel.Kwhs(Scoring.ExpectedSolar(so.SystemKw, month.Month))} kWh for a {so.SystemKw:0} kW system.";
                 break;
@@ -300,13 +345,13 @@ public sealed partial class HomeViewModel : ObservableObject
                 f = new FormViewModel("aside", "Municipal tax", v =>
                 {
                     if (!v.TryAmount(out var amt)) return "Enter how much you have set aside.";
-                    Save(Actions.SetAside(S, t.Id, amt)); Done(); return null;
+                    Commit(Actions.SetAside(S, t.Id, amt), $"{Words.Money(amt)} set aside so far", t.Domain); Done(); return null;
                 }, Done)
                 { Amount = t.SetAside is decimal a ? FormViewModel.Num(a) : "" };
                 f.Note = $"By now about {Words.Money(Scoring.ExpectedAside(t, Today))} should be aside: {Words.Money(t.Yearly)} a year ÷ 12 × months since the {Words.Date(t.LastInstalment)} instalment.";
                 break;
             case SlipItem sl:
-                Save(Actions.Receive(S, sl.Id, !sl.Received)); return;
+                Commit(Actions.Receive(S, sl.Id, !sl.Received), $"{sl.Name} {(sl.Received ? "not received" : "received")}", sl.Domain); return;
             default: return;
         }
         Form = f;
@@ -334,7 +379,7 @@ public sealed partial class HomeViewModel : ObservableObject
     [RelayCommand]
     async Task EditHome()
     {
-        if (Previewing) { Note = ReadOnlyNote; return; }
+        if (Previewing) { Confirm(ReadOnlyNote, false); return; }
         _focus = null; Form = null; await _nav.NavigateRouteAsync(this, "Onboarding");
     }
 

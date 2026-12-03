@@ -126,7 +126,7 @@
           <RowDefinition Height="0.63*" />
         </Grid.RowDefinitions>
         <Border Grid.Row="1" Background="{ThemeResource CardBrush}" CornerRadius="{StaticResource SheetRadius}" BorderBrush="{ThemeResource HairBrush}" BorderThickness="0,1,0,0">
-        <ScrollViewer VerticalScrollBarVisibility="Hidden" Padding="20,8,20,20">
+        <ScrollViewer VerticalScrollBarVisibility="Hidden" Padding="20,8,20,84">
           <StackPanel Spacing="12">
             <Border Width="38" Height="4" CornerRadius="2" Background="{ThemeResource HairBrush}" HorizontalAlignment="Center" Margin="0,2,0,2" />
             <Grid>
@@ -296,6 +296,23 @@
         </ScrollViewer>
         </Border>
       </Grid>
+
+      <!-- the confirmation line: what moved, with Undo for five seconds (S1); above the sheet -->
+      <Border Grid.RowSpan="4" VerticalAlignment="Bottom" Margin="16,0,16,16" Padding="18,4,4,4" MinHeight="52" CornerRadius="{StaticResource CardRadius}"
+              Background="{ThemeResource InkBrush}" Visibility="{x:Bind m:Ui.Has(ViewModel.Toast), Mode=OneWay}">
+        <Grid ColumnSpacing="8">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="{x:Bind ViewModel.Toast, Mode=OneWay}" Style="{StaticResource Small}" FontSize="12" Foreground="{ThemeResource OnInkBrush}"
+                     TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,8" />
+          <Button Grid.Column="1" Style="{StaticResource QuietButton}" Padding="16,10" MinHeight="44" VerticalAlignment="Center"
+                  Command="{x:Bind ViewModel.UndoCommand}" Visibility="{x:Bind m:Ui.Vis(ViewModel.CanUndo), Mode=OneWay}" AutomationProperties.Name="Undo">
+            <TextBlock Text="Undo" FontFamily="{StaticResource MonoMedium}" FontSize="12" Foreground="{ThemeResource OnInkBrush}" />
+          </Button>
+        </Grid>
+      </Border>
     </Grid>
   </Grid>
 </Page>
