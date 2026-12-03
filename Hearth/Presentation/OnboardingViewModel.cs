@@ -33,7 +33,7 @@ public sealed partial class OnboardingViewModel : ObservableObject
         }
         else
         {
-            _step = "welcome"; _look = HomeOptions.Normalize(new HomeParams { Type = "storey2", Roof = "gable", Porch = "stoop", Trees = 2, Hedge = true, Chimney = true });
+            _step = "welcome"; _look = DefaultLook;
             _tour = _ui.CreateTimer(); _tour.Interval = TimeSpan.FromMilliseconds(2800); _tour.Tick += (_, _) => Tour(); _tour.Start();
         }
         Name = _name;
@@ -205,7 +205,9 @@ public sealed partial class OnboardingViewModel : ObservableObject
     // ---------- moving between steps ----------
     void Go(string step) { _step = step; Refresh(); }
 
-    [RelayCommand] void Start() => Go("type");
+    /// <summary>Building starts from a plain default home, whatever the welcome tour was showing.</summary>
+    [RelayCommand] void Start() { _tour?.Stop(); _look = DefaultLook; Go("type"); }
+    static readonly HomeParams DefaultLook = HomeOptions.Normalize(new HomeParams { Type = "storey2", Roof = "gable", Porch = "stoop", Trees = 2, Hedge = true, Chimney = true });
     [RelayCommand] void ToPhoto() => Go("photo");
 
     [RelayCommand]

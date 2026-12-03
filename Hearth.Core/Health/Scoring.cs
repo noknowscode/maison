@@ -19,6 +19,8 @@ public sealed record HomeScore(double? Score, string Band, IReadOnlyList<DomainS
 public static class Scoring
 {
     public const int SafetyCap = 69, MoneyCap = 59;
+    /// <summary>Only an item scoring under this can be Next: due within a week, overdue or behind. A bill due in ten months never is.</summary>
+    public const int NextBelow = 90;
     public static readonly Domain[] Order = { Domain.Power, Domain.Bills, Domain.Taxes, Domain.Care, Domain.Projects };
 
     public static double MultiplierOf(Weighting w) => w switch { Weighting.Less => 0.5, Weighting.More => 2, _ => 1 };
@@ -266,7 +268,7 @@ public static class Scoring
         if (pickNext && home.HasValue)
         {
             // the item whose fix adds the most Home points, found by fixing each one and rolling up again
-            foreach (var cand in result.SelectMany(d => d.Items).Where(i => i.Counted && i.Score < 100))
+            foreach (var cand in result.SelectMany(d => d.Items).Where(i => i.Counted && i.Score < NextBelow))
             {
                 var fixedList = scored.Select(x => x.Item.Id == cand.Item.Id ? x with { Score = 100, Overdue = false, SafetyOverdue = false } : x).ToList();
                 var after = Roll(state, fixedList, today, false).Score ?? 0;

@@ -175,6 +175,15 @@ public class HealthRuleTests
         Assert.Equal(1.0, h.Domains.SelectMany(d => d.Items).Sum(i => i.Share), 6);
     }
 
+    [Fact]
+    public void Nothing_is_next_when_nothing_needs_you()
+    {
+        var s = State(new BillItem { Id = "school", Name = "School tax", Domain = Domain.Taxes, Amount = 380, Due = Today.AddDays(300) });
+        var h = Scoring.Evaluate(s, Today);
+        Assert.Null(h.Next);
+        Assert.EndsWith("Nothing needs you today.", Scoring.Headline(h));
+    }
+
     static HearthState State(params Item[] items) => new() { Home = new Home { Since = Today }, Items = items.ToImmutableArray() };
 }
 

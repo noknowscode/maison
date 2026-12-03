@@ -7,6 +7,7 @@ Deviations from the doc, decided while building:
 - Renters get no exterior or structural care (chimney, gutters, roof, tap); their interior care stays (alarms, heating filter).
 - A municipal set-aside you haven't stated is not scored. Hearth asks for the amount.
 - Next is picked by fixing each item in turn and rolling up again, so caps count. The doc's gain formula is the uncapped case.
+- Only an item scoring under 90 can be Next (due within a week, overdue or behind); otherwise Home says "Nothing needs you today."
 
 ## Architecture Brief
 
