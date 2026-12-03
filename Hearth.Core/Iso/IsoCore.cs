@@ -32,7 +32,7 @@ public sealed class Part
 }
 
 /// <summary>One scene item. K mirrors the JS kinds: s solid, d decal, l line, L segments, M multi-polygon, G grain, o dot, C composite, g group.</summary>
-public sealed class Item
+public sealed class SceneItem
 {
     public char K;
     public List<Face3>? F;
@@ -52,7 +52,7 @@ public sealed class Item
     public double R;
     public List<Part>? Parts;
     public List<double[]>? Sp;
-    public List<Item>? Items;
+    public List<SceneItem>? Items;
     public bool Ground;
 }
 
@@ -69,7 +69,7 @@ public sealed class ShadowSpec { public double[] C = { 0, 0, 0 }; public double 
 
 public sealed partial class Scene
 {
-    public List<Item> Items { get; } = new();
+    public List<SceneItem> Items { get; } = new();
     public List<Rect2> Ground { get; } = new();
     public Anchors Anchor { get; } = new();
     public ShadowSpec Shadow { get; set; } = new();
@@ -77,20 +77,20 @@ public sealed partial class Scene
     public Dictionary<string, double[]> Marks { get; } = new();
     internal Prepared? Prep;
 
-    public void Solid(List<Face3> f, string m, bool smooth = false) => Items.Add(new Item { K = 's', F = f, M = m, Sm = smooth });
+    public void Solid(List<Face3> f, string m, bool smooth = false) => Items.Add(new SceneItem { K = 's', F = f, M = m, Sm = smooth });
     public void Decal(List<double[]> pts, string m, int s = 0, bool line = true, string extra = "", double[]? n = null, bool two = false)
-        => Items.Add(new Item { K = 'd', P = pts, M = m, S = s, L = line, X = extra ?? "", N = n ?? (pts as Poly)?.N, Two = two });
-    public void Line(List<double[]> pts, string c = "", double[]? n = null) => Items.Add(new Item { K = 'l', P = pts, C = c ?? "", N = n });
-    public void Segs(List<double[][]> segs, string c = "", double[]? n = null) { if (segs.Count > 0) Items.Add(new Item { K = 'L', Segs = segs, C = c ?? "", N = n }); }
-    public void Multi(List<List<double[]>> polys, string c, double[]? n = null) { if (polys.Count > 0) Items.Add(new Item { K = 'M', Polys = polys, C = c, N = n ?? (polys[0] as Poly)?.N }); }
-    public void Grain(List<double[]> pts, string c, double[]? n = null) { if (pts.Count > 0) Items.Add(new Item { K = 'G', Pts = pts, C = c, N = n }); }
-    public void DotAt(double[] p, double r = 0.5, double[]? n = null) => Items.Add(new Item { K = 'o', Dot = p, R = r == 0 ? 0.5 : r, N = n });
-    public void Comp(List<Part> parts, double[]? n, List<double[]> sortPts) => Items.Add(new Item { K = 'C', Parts = parts, N = n, Sp = sortPts });
+        => Items.Add(new SceneItem { K = 'd', P = pts, M = m, S = s, L = line, X = extra ?? "", N = n ?? (pts as Poly)?.N, Two = two });
+    public void Line(List<double[]> pts, string c = "", double[]? n = null) => Items.Add(new SceneItem { K = 'l', P = pts, C = c ?? "", N = n });
+    public void Segs(List<double[][]> segs, string c = "", double[]? n = null) { if (segs.Count > 0) Items.Add(new SceneItem { K = 'L', Segs = segs, C = c ?? "", N = n }); }
+    public void Multi(List<List<double[]>> polys, string c, double[]? n = null) { if (polys.Count > 0) Items.Add(new SceneItem { K = 'M', Polys = polys, C = c, N = n ?? (polys[0] as Poly)?.N }); }
+    public void Grain(List<double[]> pts, string c, double[]? n = null) { if (pts.Count > 0) Items.Add(new SceneItem { K = 'G', Pts = pts, C = c, N = n }); }
+    public void DotAt(double[] p, double r = 0.5, double[]? n = null) => Items.Add(new SceneItem { K = 'o', Dot = p, R = r == 0 ? 0.5 : r, N = n });
+    public void Comp(List<Part> parts, double[]? n, List<double[]> sortPts) => Items.Add(new SceneItem { K = 'C', Parts = parts, N = n, Sp = sortPts });
     public void Group(Action fn)
     {
         var at = Items.Count; fn();
         var subs = Items.GetRange(at, Items.Count - at); Items.RemoveRange(at, Items.Count - at);
-        if (subs.Count > 0) Items.Add(new Item { K = 'g', Items = subs });
+        if (subs.Count > 0) Items.Add(new SceneItem { K = 'g', Items = subs });
     }
 }
 
@@ -226,7 +226,7 @@ public static class IsoMath
         }
         return true;
     }
-    internal static List<double[]> AllPts(Item it) => it.K switch
+    internal static List<double[]> AllPts(SceneItem it) => it.K switch
     {
         's' => it.F!.SelectMany(f => f.P).ToList(),
         'd' or 'l' => it.P!,

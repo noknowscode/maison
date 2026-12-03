@@ -68,7 +68,7 @@ internal sealed class Plane { public double[] N = null!; public double D; }
 internal sealed class SolidFace { public List<double[]> P = null!; public bool Cap; public double[] N = null!; public int S; }
 internal sealed class PrepEntry
 {
-    public Item It = null!; public int Idx; public List<double[]> All = null!; public List<double[]> Pts = null!; public double[] C = null!;
+    public SceneItem It = null!; public int Idx; public List<double[]> All = null!; public List<double[]> Pts = null!; public double[] C = null!;
     public bool Vol; public List<Plane> Planes = new(); public bool Planar; public List<SolidFace>? Faces; public List<PrepEntry>? Subs;
 }
 internal sealed class Prepared { public List<PrepEntry> List = null!; public double[] Lo = null!, Hi = null!, C = null!; public double FX0, FY0, FX1, FY1; }
@@ -76,7 +76,7 @@ internal sealed class Node { public PrepEntry E = null!; public List<DrawOp> Out
 
 public static class IsoRender
 {
-    static List<SolidFace> SolidFaces(Item it, List<double[]> pts, List<Plane>? planes)
+    static List<SolidFace> SolidFaces(SceneItem it, List<double[]> pts, List<Plane>? planes)
     {
         var c = Mean(pts);
         return it.F!.Select(f =>
@@ -88,7 +88,7 @@ public static class IsoRender
         }).ToList();
     }
 
-    static PrepEntry PrepItem(Item it, int idx)
+    static PrepEntry PrepItem(SceneItem it, int idx)
     {
         var pts = AllPts(it);
         double[] lo = { 1e9, 1e9, 1e9 }, hi = { -1e9, -1e9, -1e9 };
