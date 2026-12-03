@@ -60,7 +60,7 @@ public partial class App : Application
         // so MAISON_KEEPALIVE=1 nudges the window's opacity every frame to make each frame reach the screen
         if (Environment.GetEnvironmentVariable("MAISON_KEEPALIVE") == "1" && MainWindow.Content is UIElement root)
         {
-            var keep = Ui.CreateTimer(); keep.Interval = TimeSpan.FromMilliseconds(33);
+            var keep = Ui.CreateTimer(); keep.Interval = TimeSpan.FromMilliseconds(16);
             var odd = false; keep.Tick += (_, _) => { odd = !odd; root.Opacity = odd ? 0.999 : 1.0; };
             keep.Start();
         }

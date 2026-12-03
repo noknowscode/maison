@@ -58,11 +58,11 @@
       </Grid>
 
       <!-- step title -->
-      <StackPanel Grid.Row="1" Padding="24,0,24,0" Spacing="6" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsBuilding), Mode=OneWay}">
+      <StackPanel x:Name="StepTitle" Grid.Row="1" Padding="24,0,24,0" Spacing="6" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsBuilding), Mode=OneWay}">
         <TextBlock Text="{x:Bind m:Ui.Up(ViewModel.Kicker), Mode=OneWay}" Style="{StaticResource Kicker}" />
         <TextBlock Text="{x:Bind ViewModel.Title, Mode=OneWay}" Style="{StaticResource Lede}" />
       </StackPanel>
-      <StackPanel Grid.Row="1" Padding="24,0,24,0" Spacing="6" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsReveal), Mode=OneWay}">
+      <StackPanel x:Name="RevealHead" Grid.Row="1" Padding="24,0,24,0" Spacing="6" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsReveal), Mode=OneWay}">
         <TextBlock Text="YOUR HOME" Style="{StaticResource Kicker}" />
         <TextBlock Text="{x:Bind ViewModel.RevealTitle, Mode=OneWay}" Style="{StaticResource Display}" />
       </StackPanel>
@@ -121,7 +121,7 @@
       <Border Grid.Row="3" Background="{ThemeResource CardBrush}" CornerRadius="{StaticResource SheetRadius}" BorderBrush="{ThemeResource HairBrush}" BorderThickness="0,1,0,0" Padding="20,18,20,14">
         <Grid>
           <!-- welcome -->
-          <StackPanel Spacing="10" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsWelcome), Mode=OneWay}">
+          <StackPanel x:Name="WelcomePanel" Spacing="10" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsWelcome), Mode=OneWay}">
             <TextBlock Text="Your home, kept well." Style="{StaticResource Display}" />
             <TextBlock Style="{StaticResource Say}" Text="Build it in a minute. Maison works out what it needs: bills, taxes, upkeep and power, and shows how it's doing." Margin="0,0,0,8" />
             <Button Style="{StaticResource InkButton}" HorizontalAlignment="Stretch" Command="{x:Bind ViewModel.StartCommand}" Content="Build my home" />
@@ -140,7 +140,7 @@
               <RowDefinition Height="*" />
               <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <ScrollViewer MaxHeight="{x:Bind ViewModel.PanelMaxHeight, Mode=OneWay}" VerticalScrollBarVisibility="Hidden">
+            <ScrollViewer x:Name="StepPanel" Height="380" VerticalScrollBarVisibility="Hidden">
               <StackPanel Spacing="14" Padding="0,0,0,12">
                 <Border HorizontalAlignment="Left" Padding="10,6" CornerRadius="12" Background="{ThemeResource WashBillsBrush}" Visibility="{x:Bind m:Ui.Vis(ViewModel.FromPhoto), Mode=OneWay}">
                   <TextBlock Text="FROM YOUR PHOTO · EDITABLE" Style="{StaticResource Kicker}" FontSize="9" />
@@ -209,7 +209,7 @@
           </Grid>
 
           <!-- reveal -->
-          <Grid Visibility="{x:Bind m:Ui.Vis(ViewModel.IsReveal), Mode=OneWay}" RowSpacing="12">
+          <Grid x:Name="RevealPanel" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsReveal), Mode=OneWay}" RowSpacing="12">
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto" />
               <RowDefinition Height="*" />

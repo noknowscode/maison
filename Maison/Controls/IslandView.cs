@@ -91,9 +91,20 @@ public sealed partial class IslandView : Grid
     readonly List<(Beacon B, SKPoint P)> _hits = new();
     static SKTypeface? _mono;
 
-    static bool Still => !new Windows.UI.ViewManagement.UISettings().AnimationsEnabled;
+    static bool Still => !Motion.On;
 
-    void Rebuild() { _scene = null; _rr = null; Invalidate(); }
+    // easing between scenes: the last frame as a picture (cross-faded out when the house or the theme changes),
+    // and the island's placement (eased when the space it has, or the house's size, changes)
+    SKPicture? _lastPic; SKImage? _ghost, _fresh; bool? _lastNight;
+    (float X, float Y, float R)? _plShown, _plFrom; DateTime _plT0; (double, double, HomeParams?, bool, Extras) _plKey;
+    static DateTime Now => DateTime.UtcNow;
+    // a scene swap fades through: the old house fades out (Fast), the new one rises in (Slow), overlapping 30 ms
+    const double SwapIn = Motion.Fast - 30, SwapMs = SwapIn + Motion.Slow;
+    double _swapP; DateTime _swapLast; bool _newKind, _through;
+    bool Fading => _ghost != null && _swapP < (_through ? SwapMs : Motion.Slow);
+    bool Placing => _plFrom != null && (Now - _plT0).TotalMilliseconds < Motion.Slow;
+
+    void Rebuild() { _rr = null; Invalidate(); }
 
     /// <summary>Turn to an angle (the pool toggle swings the island round to show the back yard).</summary>
     public void TurnTo(double az, double el) { _tAz = az; _tEl = Math.Clamp(el, 12, 60); Animate(); }
@@ -122,7 +133,7 @@ public sealed partial class IslandView : Grid
         var kz = 1 - Math.Exp(-dt / 110);        // focus settles a little slower
         _az += (_tAz - _az) * k; _el += (_tEl - _el) * k; _zoom += (_tZoom - _zoom) * kz;
         if (FocusBeacon != null) _shownFocus = FocusBeacon;
-        var done = Math.Abs(_tAz - _az) < 0.05 && Math.Abs(_tEl - _el) < 0.05 && Math.Abs(_tZoom - _zoom) < 0.002;
+        var done = Math.Abs(_tAz - _az) < 0.05 && Math.Abs(_tEl - _el) < 0.05 && Math.Abs(_tZoom - _zoom) < 0.002 && !Fading && !Placing;
         if (done) { _az = _tAz; _el = _tEl; _zoom = _tZoom; if (_zoom == 0) _shownFocus = null; _timer?.Stop(); }
         IsTurned = Math.Abs(((_tAz - IsoMath.DEF_AZ) % 360 + 540) % 360 - 180) > 1.5 || Math.Abs(_tEl - IsoMath.DEF_EL) > 1.5;
         Invalidate();
@@ -186,22 +197,108 @@ public sealed partial class IslandView : Grid
     void Render(SKCanvas canvas, Size area)
     {
         // a drawing failure must not take the whole frame down: log it and leave this element blank
-        try { Draw(canvas, area); }
+        try
+        {
+            // mid cross-fade: blend the two cached frames; two blits keep every frame cheap
+            if (Fading && _ghost != null && _fresh != null)
+            {
+                // progress advances by at most two frames per paint, so a stalled frame never skips the motion
+                var now = Now; _swapP += Math.Min((now - _swapLast).TotalMilliseconds, 34); _swapLast = now;
+                var r = new SKRect(0, 0, (float)area.Width, (float)area.Height);
+                if (_through)
+                {
+                    // a different kind of home: the old one fades out, the new one rises in
+                    var outA = 1 - Motion.InOut(_swapP / Motion.Fast);
+                    var inA = Motion.Smooth((_swapP - SwapIn) / Motion.Slow);
+                    if (outA > 0)
+                    {
+                        using var a = new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(255 * outA)) };
+                        canvas.DrawImage(_ghost, r, a);
+                    }
+                    if (inA > 0)
+                    {
+                        using var b = new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(255 * inA)) };
+                        canvas.Save(); canvas.Translate(0, (float)(10 * (1 - inA)));
+                        canvas.DrawImage(_fresh, r, b); canvas.Restore();
+                    }
+                }
+                else
+                {
+                    // the same home changing a part or the light: dissolve, summing the two frames so nothing dims midway
+                    var e = Motion.InOut(_swapP / Motion.Slow);
+                    using var a = new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(255 * (1 - e))) };
+                    using var b = new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(255 * e)), BlendMode = SKBlendMode.Plus };
+                    canvas.SaveLayer(r, null);
+                    canvas.DrawImage(_ghost, r, a); canvas.DrawImage(_fresh, r, b);
+                    canvas.Restore();
+                }
+                return;
+            }
+            DropFade();
+
+            // record the frame, so the next scene change can cross-fade from it
+            using var rec = new SKPictureRecorder();
+            var rc = rec.BeginRecording(new SKRect(0, 0, (float)area.Width, (float)area.Height));
+            var changed = Draw(rc, area);
+            var pic = rec.EndRecording();
+            if (changed && _lastPic != null && !Thumb && !Still)
+            {
+                var k = canvas.TotalMatrix.ScaleX;
+                _ghost = Raster(_lastPic, area, k); _fresh = Raster(pic, area, k);
+                _swapP = 0; _swapLast = Now; _through = _newKind; Animate();
+                canvas.DrawImage(_ghost, new SKRect(0, 0, (float)area.Width, (float)area.Height));
+            }
+            else canvas.DrawPicture(pic);
+            _lastPic?.Dispose(); _lastPic = pic;
+        }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); LastError = ex.ToString(); Console.Error.WriteLine("[IslandView] " + ex); }
     }
+
+    /// <summary>Rasterizes a recorded frame at device resolution, once per cross-fade.</summary>
+    static SKImage Raster(SKPicture pic, Size area, float k)
+    {
+        if (k <= 0) k = 1;
+        using var surface = SKSurface.Create(new SKImageInfo((int)Math.Ceiling(area.Width * k), (int)Math.Ceiling(area.Height * k), SKColorType.Rgba8888, SKAlphaType.Premul));
+        surface.Canvas.Scale(k); surface.Canvas.DrawPicture(pic);
+        return surface.Snapshot();
+    }
+
+    void DropFade() { _ghost?.Dispose(); _ghost = null; _fresh?.Dispose(); _fresh = null; }
+
     public static string? LastError { get; private set; }
 
-    void Draw(SKCanvas canvas, Size area)
+    /// <summary>Draws one frame; true when the house or the theme changed since the last frame (the caller cross-fades).</summary>
+    bool Draw(SKCanvas canvas, Size area)
     {
-        _hits.Clear();
-        var look = Look; if (look == null || area.Width < 10 || area.Height < 10) return;
-        var key = (look, Thumb, Parts);
-        if (_scene == null || _sceneKey != key) { _scene = HomeBuilder.Build(look, Thumb ? "thumb" : null, Thumb ? Extras.None : Parts); _sceneKey = key; _rr = null; }
+        _hits.Clear(); _newKind = false;
+        var look = Look; if (look == null || area.Width < 10 || area.Height < 10) return false;
+        var key = (look, Thumb, Parts); var changed = false;
+        if (_scene == null || _sceneKey != key) { changed = _scene != null; _newKind = changed && _sceneKey.Item1?.Type != look.Type; _scene = HomeBuilder.Build(look, Thumb ? "thumb" : null, Thumb ? Extras.None : Parts); _sceneKey = key; _rr = null; }
+        if (_lastNight is bool ln && ln != Night) changed = true;
+        _lastNight = Night;
         var pad = FramePadding;
         var frame = new[] { pad.Left, pad.Top, area.Width - pad.Right, area.Height - pad.Bottom };
         var rk = (Math.Round(_az, 2), Math.Round(_el, 2), area.Width, area.Height);
         if (_rr == null || _rrKey != rk) { _rr = HomeBuilder.Render(_scene, frame, new RenderOptions { Az = _az, El = _el }); _rrKey = rk; }
         var rr = _rr; var night = Night;
+
+        // placement: when the space or the house changes, ease from where the island was shown to where it now fits
+        var tgt = ((float)rr.Shadow.Cx, (float)rr.Shadow.Cy, (float)Math.Max(1, rr.Shadow.Rx));
+        var pk = (area.Width, area.Height, (HomeParams?)null, Thumb, Extras.None);   // space changes only: a new house cross-fades instead
+        if (_plShown != null && pk != _plKey && !Thumb && !Still) { _plFrom = _plShown; _plT0 = Now; Animate(); }
+        _plKey = pk;
+        var shown = tgt;
+        if (_plFrom is { } pf && Placing)
+        {
+            var e = (float)Motion.Smooth((Now - _plT0).TotalMilliseconds / Motion.Slow);
+            shown = (pf.X + (tgt.Item1 - pf.X) * e, pf.Y + (tgt.Item2 - pf.Y) * e, pf.R + (tgt.Item3 - pf.R) * e);
+        }
+        else _plFrom = null;
+        _plShown = shown;
+        var ps = shown.Item3 / tgt.Item3;
+        SKPoint E(SKPoint q) => new(shown.Item1 + (q.X - tgt.Item1) * ps, shown.Item2 + (q.Y - tgt.Item2) * ps);
+        canvas.Save();
+        canvas.Translate(shown.Item1, shown.Item2); canvas.Scale(ps); canvas.Translate(-tgt.Item1, -tgt.Item2);
 
         // focus: the focused part moves to the upper middle and the island grows around it
         var f = _shownFocus; var t = Ease(_zoom);
@@ -236,18 +333,22 @@ public sealed partial class IslandView : Grid
         canvas.Restore();
 
         // beacons stay the same size while the island grows
+        var placed = new List<SKPoint>();
         if (Beacons is { } bs)
             foreach (var b in bs)
             {
                 if (b.MarkIn(_scene) is not string mark) continue;
                 var q = M(ToSk(rr.Project(_scene.Marks[mark])));
                 // two domains can fall back to the same part (a condo's door): step the later light aside so both stay tappable
-                for (int k = 0; k < 4 && _hits.Any(h => SKPoint.Distance(h.P, q) < 18); k++) q = new SKPoint(q.X + 26, q.Y);
+                for (int k = 0; k < 4 && placed.Any(p => SKPoint.Distance(p, q) < 18); k++) q = new SKPoint(q.X + 26, q.Y);
+                placed.Add(q);
                 var on =f != null && t > 0.5 && b.Domain == f.Domain;
                 DrawBeacon(canvas, q, b.Domain, night, on, f != null && t > 0.5 && !on);
-                _hits.Add((b, q));
+                _hits.Add((b, E(q)));   // drawn inside the placement transform; tapped in screen space
             }
         if (ShowPin && rr.Unit is { Facing: true } u) DrawPin(canvas, M(new SKPoint((float)u.X, (float)u.Y)), night);
+        canvas.Restore();
+        return changed;
     }
 
     static double Ease(double x) { x = Math.Clamp(x, 0, 1); return 1 - Math.Pow(1 - x, 3); }

@@ -17,7 +17,7 @@
   </Page.Resources>
 
   <Grid utu:SafeArea.Insets="VisibleBounds">
-    <Grid MaxWidth="{StaticResource PageMaxWidth}">
+    <Grid x:Name="Root" MaxWidth="{StaticResource PageMaxWidth}">
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
@@ -63,10 +63,12 @@
             </Button>
           </Grid>
         </Border>
-        <StackPanel Spacing="6" Visibility="{x:Bind m:Ui.Not(ViewModel.IsFocused), Mode=OneWay}">
+        <StackPanel x:Name="Lede" Spacing="6" Visibility="{x:Bind m:Ui.Not(ViewModel.IsFocused), Mode=OneWay}">
           <TextBlock Text="HOME HEALTH" Style="{StaticResource Kicker}" />
           <TextBlock Text="{x:Bind ViewModel.Headline, Mode=OneWay}" Style="{StaticResource Lede}" MaxLines="3" TextTrimming="WordEllipsis" />
         </StackPanel>
+        <!-- the score and the bar glide when the headline above them collapses for a sheet (a FLIP in code-behind) -->
+        <StackPanel x:Name="BarBlock" Spacing="6">
         <Grid Margin="0,12,0,0" AutomationProperties.Name="{x:Bind ViewModel.HomeAria, Mode=OneWay}">
           <TextBlock Text="HOME" Style="{StaticResource Kicker}" VerticalAlignment="Bottom" />
           <TextBlock Text="{x:Bind ViewModel.ScoreText, Mode=OneWay}" Style="{StaticResource Data}" FontSize="16" HorizontalAlignment="Right" />
@@ -74,6 +76,7 @@
         <c:BarView Height="22" Segments="{x:Bind ViewModel.HomeSegs, Mode=OneWay}" FocusKey="{x:Bind ViewModel.FocusKey, Mode=OneWay}"
                    Night="{x:Bind ViewModel.IsNight, Mode=OneWay}" SegmentCommand="{x:Bind ViewModel.FocusCommand}" />
         <TextBlock Text="{x:Bind ViewModel.CapNote, Mode=OneWay}" Style="{StaticResource Small}" Visibility="{x:Bind m:Ui.Has(ViewModel.CapNote), Mode=OneWay}" />
+        </StackPanel>
       </StackPanel>
 
       <!-- the island -->
@@ -99,7 +102,7 @@
             </Button>
           </Grid>
         </Border>
-        <Border Background="{ThemeResource CardBrush}" CornerRadius="22" BorderBrush="{ThemeResource HairBrush}" BorderThickness="1" Padding="20,16"
+        <Border x:Name="NextCard" Background="{ThemeResource CardBrush}" CornerRadius="22" BorderBrush="{ThemeResource HairBrush}" BorderThickness="1" Padding="20,16"
                 Visibility="{x:Bind m:Ui.Vis(ViewModel.HasNext), Mode=OneWay}">
           <Grid ColumnSpacing="14">
             <Grid.ColumnDefinitions>
@@ -119,8 +122,8 @@
                    Visibility="{x:Bind m:Ui.Not(ViewModel.IsFocused), Mode=OneWay}" />
       </StackPanel>
 
-      <!-- the domain sheet -->
-      <Grid Grid.RowSpan="4" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsFocused), Mode=OneWay}">
+      <!-- the domain sheet; shown and hidden from code-behind so it can slide in and out -->
+      <Grid x:Name="Sheet" Grid.RowSpan="4" Visibility="Collapsed">
         <Grid.RowDefinitions>
           <RowDefinition Height="0.37*" />
           <RowDefinition Height="0.63*" />
@@ -298,17 +301,17 @@
       </Grid>
 
       <!-- the confirmation line: what moved, with Undo for five seconds (S1); above the sheet -->
-      <Border Grid.RowSpan="4" VerticalAlignment="Bottom" Margin="16,0,16,16" Padding="18,4,4,4" MinHeight="52" CornerRadius="{StaticResource CardRadius}"
-              Background="{ThemeResource InkBrush}" Visibility="{x:Bind m:Ui.Has(ViewModel.Toast), Mode=OneWay}">
+      <Border x:Name="ToastBox" Grid.RowSpan="4" VerticalAlignment="Bottom" Margin="16,0,16,16" Padding="18,4,4,4" MinHeight="52" CornerRadius="{StaticResource CardRadius}"
+              Background="{ThemeResource InkBrush}" Visibility="Collapsed">
         <Grid ColumnSpacing="8">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
-          <TextBlock Text="{x:Bind ViewModel.Toast, Mode=OneWay}" Style="{StaticResource Small}" FontSize="12" Foreground="{ThemeResource OnInkBrush}"
+          <TextBlock x:Name="ToastText" Style="{StaticResource Small}" FontSize="12" Foreground="{ThemeResource OnInkBrush}"
                      TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,8" />
           <Button Grid.Column="1" Style="{StaticResource QuietButton}" Padding="16,10" MinHeight="44" VerticalAlignment="Center"
-                  Command="{x:Bind ViewModel.UndoCommand}" Visibility="{x:Bind m:Ui.Vis(ViewModel.CanUndo), Mode=OneWay}" AutomationProperties.Name="Undo">
+                  x:Name="UndoButton" Command="{x:Bind ViewModel.UndoCommand}" AutomationProperties.Name="Undo">
             <TextBlock Text="Undo" FontFamily="{StaticResource MonoMedium}" FontSize="12" Foreground="{ThemeResource OnInkBrush}" />
           </Button>
         </Grid>
