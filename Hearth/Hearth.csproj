@@ -6,16 +6,16 @@
     <UnoSingleProject>true</UnoSingleProject>
 
     <!-- Display name -->
-    <ApplicationTitle>Hearth</ApplicationTitle>
+    <ApplicationTitle>Maison</ApplicationTitle>
     <!-- App Identifier -->
     <ApplicationId>com.mattmattei.hearth</ApplicationId>
     <!-- Versions -->
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
     <!-- Package Publisher -->
-    <ApplicationPublisher>Hearth</ApplicationPublisher>
+    <ApplicationPublisher>Maison</ApplicationPublisher>
     <!-- Package Description -->
-    <Description>Hearth: how your home is doing, at a glance.</Description>
+    <Description>Maison: how your home is doing, at a glance.</Description>
 
     <!--
       UnoFeatures are used to quickly add and manage features enabled for your app.

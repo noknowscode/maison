@@ -40,7 +40,7 @@
                 Visibility="{x:Bind m:Ui.Vis(ViewModel.ShowBackButton), Mode=OneWay}" AutomationProperties.Name="Back">
           <FontIcon Glyph="&#xE72B;" FontSize="16" />
         </Button>
-        <TextBlock Text="Hearth" Style="{StaticResource Brand}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="14,0,0,0"
+        <TextBlock Text="Maison" Style="{StaticResource Brand}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="14,0,0,0"
                    Visibility="{x:Bind m:Ui.Vis(ViewModel.IsWelcome), Mode=OneWay}" />
         <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center"
                     Visibility="{x:Bind m:Ui.Vis(ViewModel.IsBuilding), Mode=OneWay}">
@@ -88,7 +88,7 @@
         <StackPanel Padding="24,0" Spacing="14" VerticalAlignment="Center" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsPhoto), Mode=OneWay}">
           <TextBlock Text="FROM A PHOTO" Style="{StaticResource Kicker}" />
           <TextBlock Text="A photo of the front of your home." Style="{StaticResource Lede}" />
-          <TextBlock Style="{StaticResource Say}" Text="Hearth turns it into a first draft you can change. In this prototype it proposes a sample home; reading real photos comes later." />
+          <TextBlock Style="{StaticResource Say}" Text="Maison turns it into a first draft you can change. In this prototype it proposes a sample home; reading real photos comes later." />
           <Border Height="200" CornerRadius="{StaticResource CardRadius}" Background="{ThemeResource FaintBrush}" BorderBrush="{ThemeResource HairBrush}" BorderThickness="1">
             <Grid>
               <Image Source="{x:Bind ViewModel.Photo, Mode=OneWay}" Stretch="UniformToFill" />
@@ -123,7 +123,7 @@
           <!-- welcome -->
           <StackPanel Spacing="10" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsWelcome), Mode=OneWay}">
             <TextBlock Text="Your home, kept well." Style="{StaticResource Display}" />
-            <TextBlock Style="{StaticResource Say}" Text="Build it in a minute. Hearth works out what it needs: bills, taxes, upkeep and power, and shows how it's doing." Margin="0,0,0,8" />
+            <TextBlock Style="{StaticResource Say}" Text="Build it in a minute. Maison works out what it needs: bills, taxes, upkeep and power, and shows how it's doing." Margin="0,0,0,8" />
             <Button Style="{StaticResource InkButton}" HorizontalAlignment="Stretch" Command="{x:Bind ViewModel.StartCommand}" Content="Build my home" />
             <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Stretch" Command="{x:Bind ViewModel.ToPhotoCommand}" Content="Start from a photo" />
           </StackPanel>
@@ -250,7 +250,7 @@
                 </ItemsRepeater.ItemTemplate>
               </ItemsRepeater>
             </ScrollViewer>
-            <Button Grid.Row="2" Style="{StaticResource InkButton}" HorizontalAlignment="Stretch" Command="{x:Bind ViewModel.OpenCommand}" Content="Open Hearth" />
+            <Button Grid.Row="2" Style="{StaticResource InkButton}" HorizontalAlignment="Stretch" Command="{x:Bind ViewModel.OpenCommand}" Content="Open Maison" />
           </Grid>
         </Grid>
       </Border>

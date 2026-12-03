@@ -5,7 +5,7 @@ using Uno.Extensions.Toolkit;
 
 namespace Hearth.Presentation;
 
-/// <summary>Build-your-home onboarding: the steps from the canvas prototype plus "Living there", then a reveal of what Hearth will watch.
+/// <summary>Build-your-home onboarding: the steps from the canvas prototype plus "Living there", then a reveal of what Maison will watch.
 /// Also used to edit the home later (Edit mode starts at the type step and saves straight back).</summary>
 public sealed partial class OnboardingViewModel : ObservableObject
 {
@@ -179,14 +179,14 @@ public sealed partial class OnboardingViewModel : ObservableObject
                     if (_tenure == Tenure.Own) g.Add(Seg("A mortgage on it?", new[] { Opt("Yes", _mortgage, () => { _mortgage = true; Refresh(); }), Opt("No", !_mortgage, () => { _mortgage = false; Refresh(); }) }, 2));
                     g.Add(Seg("How is it heated?", new[] { (Heating.Baseboard, "Baseboards"), (Heating.HeatPump, "Heat pump"), (Heating.ElectricFurnace, "Electric furnace"), (Heating.Gas, "Gas"), (Heating.Oil, "Oil"), (Heating.Wood, "Wood stove") }
                         .Select(x => Opt(x.Item2, _heating == x.Item1, () => { _heating = x.Item1; Refresh(); })), 2));
-                    g.Add(Seg("How should Hearth see your power use?", new[]
+                    g.Add(Seg("How should Maison see your power use?", new[]
                     {
                         Opt("I'll read the meter", _source == PowerSource.Meter, () => { _source = PowerSource.Meter; Refresh(); }),
                         Opt("Connect Hydro-Québec", _source == PowerSource.Connected, () => { _source = PowerSource.Connected; Refresh(); }),
                     }, 1));
                     break;
                 case "name":
-                    var names = t.House ? new[] { "Home", "The house", "Maison", "Our place" } : t.Condo ? new[] { "Home", "The condo", "Our place", "Le nid" } : new[] { "Home", "The flat", "Our place", "Maison" };
+                    var names = t.House ? new[] { "Home", "The house", "Chez nous", "Our place" } : t.Condo ? new[] { "Home", "The condo", "Our place", "Le nid" } : new[] { "Home", "The flat", "Our place", "Chez nous" };
                     g.Add(Seg("Or pick one", names.Select(n => Opt(n, Name == n, () => Name = n)), 2));
                     break;
             }
@@ -194,7 +194,7 @@ public sealed partial class OnboardingViewModel : ObservableObject
         }
     }
 
-    public string LivingNote => _step == "living" && _source == PowerSource.Connected ? "In this prototype the connection is simulated: Hearth makes up 30 days of use so you can see how it works." : "";
+    public string LivingNote => _step == "living" && _source == PowerSource.Connected ? "In this prototype the connection is simulated: Maison makes up 30 days of use so you can see how it works." : "";
 
     /// <summary>Raised when the pool is switched on, so the page can swing the island round to the back yard.</summary>
     public event EventHandler? PoolShown;
@@ -275,7 +275,7 @@ public sealed partial class OnboardingViewModel : ObservableObject
         _store.Save(state);
         Reveal = state.Items.GroupBy(i => i.Domain).OrderBy(gr => Array.IndexOf(Scoring.Order, gr.Key)).Select(gr => new RevealGroup(gr.Key.ToString(),
             gr.Select(i => new RevealLine(i.Part ?? "", i.Name, RevealDetail(i))).ToList())).ToList();
-        RevealCount = $"Hearth made {state.Items.Length} things to watch";
+        RevealCount = $"Maison made {state.Items.Length} things to watch";
         Go("reveal");
     }
 

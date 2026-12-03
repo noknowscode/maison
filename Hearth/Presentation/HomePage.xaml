@@ -33,7 +33,7 @@
           <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
-        <TextBlock Text="Hearth" Style="{StaticResource Brand}" VerticalAlignment="Center" />
+        <TextBlock Text="Maison" Style="{StaticResource Brand}" VerticalAlignment="Center" />
         <!-- the date; in Debug builds only, tapping it previews the coming weeks (U1) -->
         <Button Grid.Column="1" Style="{StaticResource QuietButton}" Padding="6,4" Margin="0,0,2,0" VerticalAlignment="Center"
                 Command="{x:Bind ViewModel.LookAheadCommand}" IsHitTestVisible="{x:Bind ViewModel.CanLookAhead}" IsTabStop="{x:Bind ViewModel.CanLookAhead}"

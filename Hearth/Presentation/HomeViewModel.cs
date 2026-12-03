@@ -283,7 +283,7 @@ public sealed partial class HomeViewModel : ObservableObject
                     Commit(Actions.Upsert(s0, nb), $"{nb.Name} {(isNew ? "added" : "saved")}", nb.Domain); Done(); return null;
                 }, Done, isNew ? null : () => { Commit(Actions.Remove(S, b.Id), $"{b.Name} deleted", b.Domain); Done(); })
                 { Name = b.Name, Amount = b.Amount > 0 ? FormViewModel.Num(b.Amount) : "", Due = new DateTimeOffset(b.Due.ToDateTime(TimeOnly.MinValue)), Autopay = b.Autopay, BillEvery = Array.FindIndex(FormViewModel.BillChoices, c => c.Months == b.EveryMonths) is var bi && bi >= 0 ? bi : 0 };
-                if (b.Estimated) f.Note = "Hearth estimated this one. Set your own amount and date.";
+                if (b.Estimated) f.Note = "Maison estimated this one. Set your own amount and date.";
                 break;
             case CareItem c:
                 f = new FormViewModel("care", isNew ? "New task" : c.Name, v =>
@@ -321,7 +321,7 @@ public sealed partial class HomeViewModel : ObservableObject
                     if (!Actions.ReadingOk(S, Today, kwh)) return "That's lower than your last reading. Meters only count up: check the number.";
                     Commit(Actions.LogReading(S, Today, kwh), $"Reading of {FormViewModel.Kwhs(kwh)} kWh saved", Domain.Power); Done(); return null;
                 }, Done);
-                f.Note = m.Readings.IsDefaultOrEmpty ? "Read the meter today and again in a week: Hearth works out your monthly use from the two." : $"Last reading {FormViewModel.Kwhs(m.Readings[^1].Kwh)} kWh, {Words.Ago(Today.DayNumber - m.Readings[^1].On.DayNumber)}.";
+                f.Note = m.Readings.IsDefaultOrEmpty ? "Read the meter today and again in a week: Maison works out your monthly use from the two." : $"Last reading {FormViewModel.Kwhs(m.Readings[^1].Kwh)} kWh, {Words.Ago(Today.DayNumber - m.Readings[^1].On.DayNumber)}.";
                 break;
             case UsageItem u:
                 f = new FormViewModel("budget", "Monthly budget", v =>
@@ -330,7 +330,7 @@ public sealed partial class HomeViewModel : ObservableObject
                     Commit(Actions.Do(S, u.Id, i => ((UsageItem)i) with { BudgetKwh = kwh, BudgetEstimated = false, Edited = true }), "Budget saved", Domain.Power); Done(); return null;
                 }, Done)
                 { Kwh = FormViewModel.Num(u.BudgetKwh) };
-                f.Note = u.BudgetEstimated ? "Hearth suggested this from your home and heating. The same month last year on your bill is a better budget." : "";
+                f.Note = u.BudgetEstimated ? "Maison suggested this from your home and heating. The same month last year on your bill is a better budget." : "";
                 break;
             case SolarItem so:
                 var month = new DateOnly(Today.Year, Today.Month, 1).AddMonths(-1);

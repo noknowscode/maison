@@ -12,7 +12,7 @@ public static class DemoProfiles
         var since = today.AddDays(-120);
         Home home = name switch
         {
-            "pool" => new() { Look = new HomeParams { Type = "bungalow", Roof = "gable", Garage = "single", Porch = "porch", Pool = true, Chimney = true, Wall = "siding", WallColor = "sage", Trees = 2 }, Heating = Heating.HeatPump, Name = "Maison" },
+            "pool" => new() { Look = new HomeParams { Type = "bungalow", Roof = "gable", Garage = "single", Porch = "porch", Pool = true, Chimney = true, Wall = "siding", WallColor = "sage", Trees = 2 }, Heating = Heating.HeatPump, Name = "Chez nous" },
             "condo" => new() { Look = new HomeParams { Type = "lowrise", Floor = 3, Side = "left", Wall = "brick", WallColor = "buff" }, Heating = Heating.Baseboard, PowerSource = PowerSource.Connected, Name = "Le nid" },
             "renter" => new() { Look = new HomeParams { Type = "storey2", Roof = "hip", Wall = "brick", WallColor = "clay", Chimney = true }, Tenure = Tenure.Rent, Heating = Heating.Gas },
             "plex" => new() { Look = new HomeParams { Type = "plex", Floor = 2, Wall = "brick", WallColor = "charcoal", Fence = true }, Heating = Heating.Baseboard },

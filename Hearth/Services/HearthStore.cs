@@ -33,7 +33,7 @@ public sealed class HearthStore
         State = next;
         Changed?.Invoke(this, EventArgs.Empty);
         try { File.WriteAllText(_path, JsonSerializer.Serialize(next, HearthJson.Default.HearthState)); }
-        catch (Exception ex) { _log.LogWarning(ex, "Could not save Hearth state"); }
+        catch (Exception ex) { _log.LogWarning(ex, "Could not save Maison state"); }
     }
 
     public void Forget() { Save(new HearthState()); try { File.Delete(_path); } catch (IOException) { } }
@@ -44,7 +44,7 @@ public sealed class HearthStore
         {
             if (File.Exists(_path)) return JsonSerializer.Deserialize(File.ReadAllText(_path), HearthJson.Default.HearthState) ?? new HearthState();
         }
-        catch (Exception ex) { _log.LogWarning(ex, "Saved Hearth state could not be read; starting fresh"); }
+        catch (Exception ex) { _log.LogWarning(ex, "Saved Maison state could not be read; starting fresh"); }
         return new HearthState();
     }
 }
