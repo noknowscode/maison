@@ -4,7 +4,6 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using SkiaSharp;
-using Uno.WinUI.Graphics2DSK;
 using Windows.Foundation;
 using Windows.Storage;
 
@@ -18,13 +17,18 @@ public sealed record Beacon(Domain Domain, IReadOnlyList<string> Marks, string L
 
 /// <summary>The floating home: builds the scene once per set of choices, re-projects it as you turn it,
 /// draws beacons on the parts they are about, and zooms to a focused part.</summary>
-public sealed partial class IslandView : SKCanvasElement
+public sealed partial class IslandView : Grid
 {
+    readonly DrawSurface _surface = new();
+    void Invalidate() => _surface.Invalidate();
+
     public IslandView()
     {
+        Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
+        _surface.Draw = Render;
+        Children.Add(_surface);
         PointerPressed += OnDown; PointerMoved += OnMove; PointerReleased += OnUp; PointerCanceled += OnUp; PointerCaptureLost += OnUp;
         Unloaded += (_, _) => _timer?.Stop();
-        IsTabStop = true;
         KeyDown += OnKey;
         _ = LoadTypefaceAsync();
         ResetCommand = new RelayCommand(ResetView);
@@ -179,7 +183,7 @@ public sealed partial class IslandView : SKCanvasElement
     }
 
     // ---------- drawing ----------
-    protected override void RenderOverride(SKCanvas canvas, Size area)
+    void Render(SKCanvas canvas, Size area)
     {
         // a drawing failure must not take the whole frame down: log it and leave this element blank
         try { Draw(canvas, area); }

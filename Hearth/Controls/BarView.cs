@@ -4,16 +4,24 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using SkiaSharp;
-using Uno.WinUI.Graphics2DSK;
 using Windows.Foundation;
 
 namespace Hearth.Controls;
 
 /// <summary>A health bar made of segments: each as wide as its share, filled as far as its score.
 /// Used for the Home bar (domains) and inside a domain (items). Tapping a segment runs SegmentCommand with its key.</summary>
-public sealed partial class BarView : SKCanvasElement
+public sealed partial class BarView : Grid
 {
-    public BarView() { PointerReleased += OnTap; }
+    readonly DrawSurface _surface = new();
+    void Invalidate() => _surface.Invalidate();
+
+    public BarView()
+    {
+        Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
+        _surface.Draw = Render;
+        Children.Add(_surface);
+        PointerReleased += OnTap;
+    }
 
     public static readonly DependencyProperty SegmentsProperty = DependencyProperty.Register(nameof(Segments), typeof(IReadOnlyList<SegView>), typeof(BarView), new PropertyMetadata(null, (d, _) => ((BarView)d).Invalidate()));
     public IReadOnlyList<SegView>? Segments { get => (IReadOnlyList<SegView>?)GetValue(SegmentsProperty); set => SetValue(SegmentsProperty, value); }
@@ -41,7 +49,7 @@ public sealed partial class BarView : SKCanvasElement
         if (hit.Key != null && SegmentCommand?.CanExecute(hit.Key) == true) SegmentCommand.Execute(hit.Key);
     }
 
-    protected override void RenderOverride(SKCanvas canvas, Size area)
+    void Render(SKCanvas canvas, Size area)
     {
         // a drawing failure must not take the whole frame down: log it and leave this element blank
         try { Draw(canvas, area); }
