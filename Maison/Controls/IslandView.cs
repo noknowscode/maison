@@ -20,7 +20,10 @@ public sealed record Beacon(Domain Domain, IReadOnlyList<string> Marks, string L
 public sealed partial class IslandView : Grid
 {
     readonly DrawSurface _surface = new();
-    void Invalidate() => _surface.Invalidate();
+    void Invalidate() { _dirty = true; _surface.Invalidate(); }
+    // the last settled frame as pixels: the host repaints the tree for reasons of its own, and replaying a full
+    // house picture each time is the slowest thing on the page; until the island asks to redraw, it blits this
+    SKImage? _cache; (double, double, float) _cacheKey; bool _dirty = true;
 
     public IslandView()
     {
@@ -86,7 +89,7 @@ public sealed partial class IslandView : Grid
     double _zoom, _tZoom; Beacon? _shownFocus;
     Scene? _scene; (HomeParams?, bool, Extras) _sceneKey;
     RenderResult? _rr; (double, double, double, double) _rrKey;
-    DispatcherQueueTimer? _timer; DateTime _last = DateTime.UtcNow;
+    DispatcherQueueTimer? _timer; DateTime _last = Motion.Now;
     Point? _down; double _dAz, _dEl; bool _moved;
     readonly List<(Beacon B, SKPoint P)> _hits = new();
     static SKTypeface? _mono;
@@ -97,7 +100,7 @@ public sealed partial class IslandView : Grid
     // and the island's placement (eased when the space it has, or the house's size, changes)
     SKPicture? _lastPic; SKImage? _ghost, _fresh; bool? _lastNight;
     (float X, float Y, float R)? _plShown, _plFrom; DateTime _plT0; (double, double, HomeParams?, bool, Extras) _plKey;
-    static DateTime Now => DateTime.UtcNow;
+    static DateTime Now => Motion.Now;
     // a scene swap fades through: the old house fades out (Fast), the new one rises in (Slow), overlapping 30 ms
     const double SwapIn = Motion.Fast - 30, SwapMs = SwapIn + Motion.Slow;
     double _swapP; DateTime _swapLast; bool _newKind, _through;
@@ -122,13 +125,14 @@ public sealed partial class IslandView : Grid
             _timer.Interval = TimeSpan.FromMilliseconds(15);
             _timer.Tick += (_, _) => Step();
         }
-        _last = DateTime.UtcNow;
+        _last = Now;
         if (!_timer.IsRunning) _timer.Start();
     }
 
     void Step()
     {
-        var now = DateTime.UtcNow; var dt = Math.Min(64, (now - _last).TotalMilliseconds); _last = now;
+        // a stalled frame pauses the motion, never skips it
+        var now = Now; var dt = Math.Min(34, (now - _last).TotalMilliseconds); _last = now;
         var k = 1 - Math.Exp(-dt / 90);          // turning follows the finger
         var kz = 1 - Math.Exp(-dt / 110);        // focus settles a little slower
         _az += (_tAz - _az) * k; _el += (_tEl - _el) * k; _zoom += (_tZoom - _zoom) * kz;
@@ -235,6 +239,9 @@ public sealed partial class IslandView : Grid
                 return;
             }
             DropFade();
+            var ck = (area.Width, area.Height, canvas.TotalMatrix.ScaleX);
+            if (!_dirty && _cache != null && _cacheKey == ck) { canvas.DrawImage(_cache, new SKRect(0, 0, (float)area.Width, (float)area.Height)); return; }
+            _dirty = false;
 
             // record the frame, so the next scene change can cross-fade from it
             using var rec = new SKPictureRecorder();
@@ -248,7 +255,12 @@ public sealed partial class IslandView : Grid
                 _swapP = 0; _swapLast = Now; _through = _newKind; Animate();
                 canvas.DrawImage(_ghost, new SKRect(0, 0, (float)area.Width, (float)area.Height));
             }
-            else canvas.DrawPicture(pic);
+            else if (_timer?.IsRunning == true) canvas.DrawPicture(pic);   // moving: the next frame differs anyway
+            else
+            {
+                _cache?.Dispose(); _cache = Raster(pic, area, ck.Item3); _cacheKey = ck;
+                canvas.DrawImage(_cache, new SKRect(0, 0, (float)area.Width, (float)area.Height));
+            }
             _lastPic?.Dispose(); _lastPic = pic;
         }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); LastError = ex.ToString(); Console.Error.WriteLine("[IslandView] " + ex); }

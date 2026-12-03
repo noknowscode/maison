@@ -1,3 +1,4 @@
+using Maison.Controls;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml.Media;
 using Uno.Extensions.Navigation;
@@ -34,7 +35,7 @@ public sealed partial class OnboardingViewModel : ObservableObject
         else
         {
             _step = "welcome"; _look = DefaultLook;
-            _tour = _ui.CreateTimer(); _tour.Interval = TimeSpan.FromMilliseconds(2800); _tour.Tick += (_, _) => Tour(); _tour.Start();
+            _tour = _ui.CreateTimer(); _tour.Interval = Motion.Span(2800); _tour.Tick += (_, _) => Tour(); _tour.Start();
         }
         Name = _name;
 #if DEBUG

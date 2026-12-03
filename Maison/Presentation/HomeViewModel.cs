@@ -1,3 +1,4 @@
+using Maison.Controls;
 using System.Collections.Immutable;
 using Microsoft.UI.Dispatching;
 using Uno.Extensions.Navigation;
@@ -211,7 +212,7 @@ public sealed partial class HomeViewModel : ObservableObject
             _toastTimer.Tick += (_, _) => { Toast = ""; CanUndo = false; _undo = null; };
         }
         _toastTimer.Stop();
-        _toastTimer.Interval = TimeSpan.FromSeconds(undo ? 5 : 3);
+        _toastTimer.Interval = Motion.Span(undo ? 5000 : 3000);
         _toastTimer.Start();
     }
 

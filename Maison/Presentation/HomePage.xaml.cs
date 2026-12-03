@@ -19,7 +19,6 @@ public sealed partial class HomePage : Page
             Bindings.Update();
         };
         Unloaded += (_, _) => Listen(false);
-        Lede.SizeChanged += (_, e) => { if (e.NewSize.Height > 0) _ledeH = (float)e.NewSize.Height + 6; };
         Loaded += (_, _) => { Motion.Enter(Root, 0, 8); Sync(); };
     }
 
@@ -27,18 +26,18 @@ public sealed partial class HomePage : Page
     void OnVm(object? sender, System.ComponentModel.PropertyChangedEventArgs e) { Listen(ViewModel?.IsFocused == true); Sync(); }
 
     // ---------- motion (view-only): the sheet slides, the bar glides, the Undo line rises, the next item steps in ----------
-    bool _sheetOpen; string _toast = ""; string? _next; float _ledeH = 110;
+    bool _sheetOpen; string _toast = ""; string? _next;
     void Sync()
     {
         if (ViewModel is not { } vm) return;
         if (vm.IsFocused != _sheetOpen)
         {
             _sheetOpen = vm.IsFocused;
-            if (_sheetOpen) { Sheet.Visibility = Visibility.Visible; Motion.Enter(Sheet, 0, 72); Motion.Glide(BarBlock, 0, _ledeH); }
+            if (_sheetOpen) { Motion.Flip(BarBlock, Root); Sheet.Visibility = Visibility.Visible; Motion.Enter(Sheet, 0, 72); }
             else
             {
                 Motion.Exit(Sheet, 0, 56, Motion.Normal, () => ViewModel?.IsFocused == true);
-                Motion.Glide(BarBlock, 0, -_ledeH); Motion.Enter(Lede, 0, -6);
+                Motion.Flip(BarBlock, Root); Motion.Enter(Lede, 0, -6);
                 if (vm.HasNext) Motion.Enter(NextCard, 0, 12);
             }
         }
