@@ -13,6 +13,6 @@
     <ProjectReference Include="..\Hearth.Core\Hearth.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Golden\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Golden\**\*.json.gz" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
