@@ -40,12 +40,15 @@ public sealed partial class HomeViewModel : ObservableObject
     public string CapNote => _score.CapNote ?? "";
     [ObservableProperty] public partial string Note { get; set; } = "";
     [RelayCommand] void DismissNote() { _store.Note = null; Note = ""; }
-    public string HomeAria => $"Home health {ScoreText}. " + string.Join(". ", _score.Domains.Where(d => d.Score.HasValue).Select(d => $"{d.Domain} {Math.Round(d.Score!.Value)}"));
+    public string HomeAria => $"Home health {ScoreText}. " + string.Join(". ", _score.Domains.Where(d => d.Score.HasValue || Shown(d)).Select(d => d.Score is double v ? $"{d.Domain} {Math.Round(v)}" : $"{d.Domain}, nothing yet"));
 
     // ---------- island ----------
     public HomeParams Look => H.Look;
     public Extras Parts => (H.IsCondo ? Extras.None : Extras.Meter) | (H.Owns ? Extras.Stake : Extras.None) | (H.Type.House ? Extras.Ladder : Extras.None);
-    public IReadOnlyList<Beacon> Beacons => _score.Domains.Where(d => d.Items.Count > 0 && (d.Domain != Domain.Taxes || H.Owns)).Select(d => BeaconOf(d.Domain)).ToList();
+    public IReadOnlyList<Beacon> Beacons => _score.Domains.Where(Shown).Select(d => BeaconOf(d.Domain)).ToList();
+
+    /// <summary>The domains this home has: any with items, plus Projects from day one so the first project can be added (U2). Taxes only for owners.</summary>
+    bool Shown(DomainScore d) => (d.Items.Count > 0 || d.Domain == Domain.Projects) && (d.Domain != Domain.Taxes || H.Owns);
     public Beacon? FocusBeacon => _focus is Domain f ? BeaconOf(f) : null;
 
     /// <summary>Each beacon sits on the part it is about ("The house shows it" in the spec), falling back when the home lacks it.</summary>
@@ -64,8 +67,9 @@ public sealed partial class HomeViewModel : ObservableObject
     }
 
     // ---------- Home bar ----------
-    public IReadOnlyList<SegView> HomeSegs => _score.Domains.Where(d => d.Score.HasValue)
-        .Select(d => new SegView(d.Domain.ToString(), d.Domain.ToString().ToUpperInvariant(), d.Share, d.Score!.Value, _focus == d.Domain)).ToList();
+    /// <summary>One segment per measured domain, plus an empty one for a shown domain with nothing to measure yet (a new home's Projects).</summary>
+    public IReadOnlyList<SegView> HomeSegs => _score.Domains.Where(d => d.Score.HasValue || Shown(d))
+        .Select(d => new SegView(d.Domain.ToString(), d.Domain.ToString().ToUpperInvariant(), d.Share, d.Score ?? 0, _focus == d.Domain, Empty: !d.Score.HasValue)).ToList();
     public string FocusKey => _focus?.ToString() ?? "";
 
     // ---------- Next ----------
@@ -99,7 +103,7 @@ public sealed partial class HomeViewModel : ObservableObject
     public string SheetScore => Sheet?.Score is double s ? Math.Round(s).ToString() : "";
     public string SheetCapped => Sheet is { Capped: true } ? $"held at {Scoring.MoneyCap}: a bill is overdue" : "";
     public string SheetEmpty => Sheet?.Empty ?? "";
-    public string CountsLabel => Sheet is { } d ? $"{S.CountOf(d.Domain)} · {Math.Round(d.Share * 100)}%" : "";
+    public string CountsLabel => Sheet is { Score: not null } d ? $"{S.CountOf(d.Domain)} · {Math.Round(d.Share * 100)}%" : "";
     public string Say => Sheet?.Items.Where(i => i.Say.Length > 0 && i.Counted).OrderBy(i => i.Score).Select(i => i.Say).FirstOrDefault() ?? (Sheet?.Score >= 85 ? "Nothing here needs you." : "");
     public IReadOnlyList<SegView> SheetSegs => Sheet?.Items.Where(i => i.Counted).Select(i => new SegView(i.Item.Id, i.Item.Name, i.Share, i.Score!.Value)).ToList() ?? new List<SegView>();
 

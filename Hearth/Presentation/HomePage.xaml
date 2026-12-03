@@ -151,7 +151,7 @@
                 </Grid.ColumnDefinitions>
                 <c:BarView Height="22" Segments="{x:Bind ViewModel.SheetSegs, Mode=OneWay}" Wash="False" Night="{x:Bind ViewModel.IsNight, Mode=OneWay}" VerticalAlignment="Center" />
                 <Button Grid.Column="1" Style="{StaticResource GhostButton}" MinHeight="38" Padding="14,6" CornerRadius="19" FontFamily="{StaticResource Mono}" FontSize="12"
-                        Command="{x:Bind ViewModel.CycleCountsCommand}" Content="{x:Bind ViewModel.CountsLabel, Mode=OneWay}"
+                        Command="{x:Bind ViewModel.CycleCountsCommand}" Content="{x:Bind ViewModel.CountsLabel, Mode=OneWay}" Visibility="{x:Bind m:Ui.Has(ViewModel.CountsLabel), Mode=OneWay}"
                         AutomationProperties.Name="How much this counts in Home. Tap for Auto, More or Less." />
               </Grid>
               <TextBlock Text="{x:Bind ViewModel.SheetCapped, Mode=OneWay}" Style="{StaticResource Small}" Visibility="{x:Bind m:Ui.Has(ViewModel.SheetCapped), Mode=OneWay}" />

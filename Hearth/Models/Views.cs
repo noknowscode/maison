@@ -25,8 +25,9 @@ public sealed partial record TileView(string Key, string Label, string Blurb, Ho
 public sealed record RevealLine(string Part, string Name, string Detail);
 public sealed record RevealGroup(string Title, IReadOnlyList<RevealLine> Lines);
 
-/// <summary>A segment of a bar: a domain in the Home bar, or an item in a domain's bar.</summary>
-public sealed partial record SegView(string Key, string Label, double Share, double Score, bool Hot = false);
+/// <summary>A segment of a bar: a domain in the Home bar, or an item in a domain's bar.
+/// Empty marks a domain with nothing to measure yet (a new home's Projects): drawn as a bare track, still tappable.</summary>
+public sealed partial record SegView(string Key, string Label, double Share, double Score, bool Hot = false, bool Empty = false);
 
 public sealed partial record RowView(string Id, string Name, string Status, string Counts, string Action, double Progress, bool Overdue, ICommand Act, ICommand Edit, bool Orphan = false)
 {

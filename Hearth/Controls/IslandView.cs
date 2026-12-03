@@ -241,7 +241,9 @@ public sealed partial class IslandView : Grid
             {
                 if (b.MarkIn(_scene) is not string mark) continue;
                 var q = M(ToSk(rr.Project(_scene.Marks[mark])));
-                var on = f != null && t > 0.5 && b.Domain == f.Domain;
+                // two domains can fall back to the same part (a condo's door): step the later light aside so both stay tappable
+                for (int k = 0; k < 4 && _hits.Any(h => SKPoint.Distance(h.P, q) < 18); k++) q = new SKPoint(q.X + 26, q.Y);
+                var on =f != null && t > 0.5 && b.Domain == f.Domain;
                 DrawBeacon(canvas, q, b.Domain, night, on, f != null && t > 0.5 && !on);
                 _hits.Add((b, q));
             }

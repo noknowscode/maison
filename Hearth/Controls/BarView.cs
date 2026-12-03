@@ -63,7 +63,7 @@ public sealed partial class BarView : Grid
         var segs = Segments; if (segs == null || segs.Count == 0 || area.Width < 10) return;
         const float gap = 6, h = 8, r = 4;
         var y = (float)(area.Height - h) / 2;
-        var total = segs.Sum(s => s.Share); if (total <= 0) return;
+        var total = segs.Sum(s => s.Share); if (total <= 0) total = 1;
         var avail = (float)area.Width - gap * (segs.Count - 1);
         // every segment stays wide enough to see and tap
         var minW = Math.Min(28f, avail / segs.Count);
@@ -78,6 +78,7 @@ public sealed partial class BarView : Grid
             var washed = Wash && Enum.TryParse<Domain>(s.Key, out var d);
             track.Color = washed ? Palette.Glow(Enum.Parse<Domain>(s.Key), Night).WithAlpha((byte)(dim ? 50 : 110)) : ink.WithAlpha(22);
             canvas.DrawRoundRect(new SKRect(x, y, x + w, y + h), r, r, track);
+            if (s.Empty) { _hits.Add((s.Key, x, x + w)); x += w + gap; continue; }
             fill.Color = ink.WithAlpha((byte)(dim ? 70 : (Wash ? 235 : 150 + (int)(s.Score / 100 * 85))));
             var fw = Math.Max(h, w * (float)Math.Clamp(s.Score / 100, 0, 1));
             canvas.DrawRoundRect(new SKRect(x, y, x + fw, y + h), r, r, fill);
