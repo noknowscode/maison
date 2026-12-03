@@ -1,0 +1,146 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.2.32210.308
+MinimumVisualStudioVersion = 15.0.26124.0
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Maison", "Maison\Maison.csproj", "{F0D87A06-9B71-43A8-8552-151527095EE6}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{BADA71DC-7FFD-4EDC-9F28-FB74AEADC713}"
+	ProjectSection(SolutionItems) = preProject
+		.editorconfig = .editorconfig
+		.gitignore = .gitignore
+		.vsconfig = .vsconfig
+		Directory.Build.props = Directory.Build.props
+		Directory.Build.targets = Directory.Build.targets
+		Directory.Packages.props = Directory.Packages.props
+		global.json = global.json
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Maison.Core", "Maison.Core\Maison.Core.csproj", "{D2B47862-C5BD-474E-98A2-C35E4927E965}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Maison.Core.Tests", "Maison.Core.Tests\Maison.Core.Tests.csproj", "{ECD13574-C976-4563-AB40-D5E698D35F5D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Debug|ARM = Debug|ARM
+		Debug|ARM64 = Debug|ARM64
+		Debug|iPhone = Debug|iPhone
+		Debug|iPhoneSimulator = Debug|iPhoneSimulator
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
+		Release|Any CPU = Release|Any CPU
+		Release|ARM = Release|ARM
+		Release|ARM64 = Release|ARM64
+		Release|iPhone = Release|iPhone
+		Release|iPhoneSimulator = Release|iPhoneSimulator
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Debug|ARM.ActiveCfg = Debug|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Debug|ARM.Build.0 = Debug|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Debug|ARM.Deploy.0 = Debug|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Debug|ARM64.ActiveCfg = Debug|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Debug|ARM64.Build.0 = Debug|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Debug|ARM64.Deploy.0 = Debug|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Debug|iPhone.ActiveCfg = Debug|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Debug|iPhone.Build.0 = Debug|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Debug|iPhone.Deploy.0 = Debug|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Debug|iPhoneSimulator.ActiveCfg = Debug|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Debug|iPhoneSimulator.Build.0 = Debug|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Debug|iPhoneSimulator.Deploy.0 = Debug|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Debug|x64.Build.0 = Debug|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Debug|x64.Deploy.0 = Debug|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Debug|x86.Build.0 = Debug|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Debug|x86.Deploy.0 = Debug|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Release|ARM.ActiveCfg = Release|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Release|ARM.Build.0 = Release|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Release|ARM.Deploy.0 = Release|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Release|ARM64.ActiveCfg = Release|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Release|ARM64.Build.0 = Release|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Release|ARM64.Deploy.0 = Release|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Release|iPhone.ActiveCfg = Release|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Release|iPhone.Build.0 = Release|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Release|iPhone.Deploy.0 = Release|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Release|iPhoneSimulator.ActiveCfg = Release|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Release|iPhoneSimulator.Build.0 = Release|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Release|iPhoneSimulator.Deploy.0 = Release|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Release|x64.ActiveCfg = Release|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Release|x64.Build.0 = Release|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Release|x64.Deploy.0 = Release|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Release|x86.ActiveCfg = Release|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Release|x86.Build.0 = Release|Any CPU
+		{F0D87A06-9B71-43A8-8552-151527095EE6}.Release|x86.Deploy.0 = Release|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Debug|ARM.ActiveCfg = Debug|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Debug|ARM.Build.0 = Debug|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Debug|ARM64.ActiveCfg = Debug|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Debug|ARM64.Build.0 = Debug|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Debug|iPhone.ActiveCfg = Debug|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Debug|iPhone.Build.0 = Debug|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Debug|iPhoneSimulator.ActiveCfg = Debug|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Debug|iPhoneSimulator.Build.0 = Debug|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Debug|x64.Build.0 = Debug|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Debug|x86.Build.0 = Debug|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Release|ARM.ActiveCfg = Release|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Release|ARM.Build.0 = Release|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Release|ARM64.ActiveCfg = Release|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Release|ARM64.Build.0 = Release|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Release|iPhone.ActiveCfg = Release|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Release|iPhone.Build.0 = Release|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Release|iPhoneSimulator.ActiveCfg = Release|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Release|iPhoneSimulator.Build.0 = Release|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Release|x64.ActiveCfg = Release|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Release|x64.Build.0 = Release|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Release|x86.ActiveCfg = Release|Any CPU
+		{D2B47862-C5BD-474E-98A2-C35E4927E965}.Release|x86.Build.0 = Release|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Debug|ARM.ActiveCfg = Debug|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Debug|ARM.Build.0 = Debug|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Debug|ARM64.ActiveCfg = Debug|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Debug|ARM64.Build.0 = Debug|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Debug|iPhone.ActiveCfg = Debug|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Debug|iPhone.Build.0 = Debug|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Debug|iPhoneSimulator.ActiveCfg = Debug|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Debug|iPhoneSimulator.Build.0 = Debug|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Debug|x64.Build.0 = Debug|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Debug|x86.Build.0 = Debug|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Release|ARM.ActiveCfg = Release|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Release|ARM.Build.0 = Release|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Release|ARM64.ActiveCfg = Release|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Release|ARM64.Build.0 = Release|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Release|iPhone.ActiveCfg = Release|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Release|iPhone.Build.0 = Release|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Release|iPhoneSimulator.ActiveCfg = Release|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Release|iPhoneSimulator.Build.0 = Release|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Release|x64.ActiveCfg = Release|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Release|x64.Build.0 = Release|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Release|x86.ActiveCfg = Release|Any CPU
+		{ECD13574-C976-4563-AB40-D5E698D35F5D}.Release|x86.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {3CCEA6DB-1BD0-45D2-B734-D2C7DD103D9C}
+	EndGlobalSection
+EndGlobal

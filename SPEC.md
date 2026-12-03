@@ -1,11 +1,11 @@
-# Hearth: Uno Platform Android app, build spec
+# Maison: Uno Platform Android app, build spec
 
-The health rules (domains, weights, caps, bands, what onboarding creates) live in the doc **Hearth: health model spec** (https://claude.ai/artifact/5VVZTaLj8BqLxr84rPczj3). This file covers how the Uno app carries them out. Where the two disagree, the doc wins for rules and this file wins for app structure.
+The health rules (domains, weights, caps, bands, what onboarding creates) live in the doc **health model spec** (https://claude.ai/artifact/5VVZTaLj8BqLxr84rPczj3). This file covers how the Uno app carries them out. Where the two disagree, the doc wins for rules and this file wins for app structure.
 
 Deviations from the doc, decided while building:
 - Smoke and CO alarm test is seeded for every home, condos and renters included (every home has alarms).
 - Renters get no exterior or structural care (chimney, gutters, roof, tap); their interior care stays (alarms, heating filter).
-- A municipal set-aside you haven't stated is not scored. Hearth asks for the amount.
+- A municipal set-aside you haven't stated is not scored. Maison asks for the amount.
 - Next is picked by fixing each item in turn and rolling up again, so caps count. The doc's gain formula is the uncapped case.
 - Only an item scoring under 90 can be Next (due within a week, overdue or behind); otherwise Home says "Nothing needs you today."
 
@@ -17,24 +17,24 @@ Deviations from the doc, decided while building:
 
 **Presentation: MVVM.**
 - Decision: CommunityToolkit.Mvvm view models with `x:Bind`. The template's MVUX is dropped.
-- Reason: all state is one in-memory `HearthState`, changed by pure, synchronous functions in Hearth.Core. Pages are projections of that state plus UI toggles (step, focused domain, open form). There are no async feeds for FeedView to manage. The one async step, the simulated Hydro connection, is a single delay.
+- Reason: all state is one in-memory `MaisonState`, changed by pure, synchronous functions in Maison.Core. Pages are projections of that state plus UI toggles (step, focused domain, open form). There are no async feeds for FeedView to manage. The one async step, the simulated Hydro connection, is a single delay.
 - Tradeoff: no FeedView states for free. The connect step's loading and error states are written by hand.
 
 **Projects.**
-- `Hearth.Core` (net10.0, no UI dependencies)
+- `Maison.Core` (net10.0, no UI dependencies)
   - `Iso/`: the home builder, ported from `kit/builder.js`. It is proven path-for-path against the JS (146 renders, 67,231 paths). It adds the meter, survey stake and ladder, and named marks for beacons.
   - `Health/`: model records, `Scoring`, `Seed`, `Actions`, `Simulate`.
-- `Hearth.Core.Tests` (xUnit): the golden builder test and one test per health rule and per test home.
-- `Hearth` (Uno single project): pages, view models, `IslandView`, `HearthStore`.
+- `Maison.Core.Tests` (xUnit): the golden builder test and one test per health rule and per test home.
+- `Maison` (Uno single project): pages, view models, `IslandView`, `MaisonStore`.
 
 **Shell and routes.**
 - Frame navigation, as the template's `InitializeNavigationAsync` sets up.
 - Start route: `Home` when a saved home exists, else `Onboarding`. The choice is made in `initialNavigate`.
 
 **Services (DI).**
-- `HearthStore` (singleton):
-  - holds `HearthState` and raises `Changed`;
-  - writes JSON to `ApplicationData.Current.LocalFolder/hearth.json`;
+- `MaisonStore` (singleton):
+  - holds `MaisonState` and raises `Changed`;
+  - writes JSON to `ApplicationData.Current.LocalFolder/maison.json`;
   - source-generated `JsonSerializerContext`, so trimming is safe.
 - `IClock` (singleton): today's date. Exists so tests can pin a date.
 
@@ -140,9 +140,9 @@ HomePage
 ```
 
 ```text
-HearthStore (singleton) ──Changed──▶ HomeViewModel.Refresh ──▶ Scoring.Evaluate(state, today) ──▶ bound properties
-OnboardingViewModel ⇒ HearthStore.Save(Seed.Apply(home, items))
-Row actions ⇒ Actions.* ⇒ HearthStore.Save
+MaisonStore (singleton) ──Changed──▶ HomeViewModel.Refresh ──▶ Scoring.Evaluate(state, today) ──▶ bound properties
+OnboardingViewModel ⇒ MaisonStore.Save(Seed.Apply(home, items))
+Row actions ⇒ Actions.* ⇒ MaisonStore.Save
 ```
 
 ```text
@@ -157,7 +157,7 @@ Motion: Turn τ 90 ms; Focus 420 ms ease(.32,.72,0,1); reduced motion snaps.
 | Check | Result | Note |
 |---|---|---|
 | Registration | PASS | two pages, two ViewMaps |
-| Single writer | PASS | only HearthStore.Save writes state |
+| Single writer | PASS | only MaisonStore.Save writes state |
 | FeedView states | n/a | MVVM; connect step has hand-written loading/error |
 | Color cue | PASS | statuses are words |
 | Type assets | PASS | static TTFs, underscore names |
