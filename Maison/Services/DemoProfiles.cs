@@ -12,7 +12,7 @@ public static class DemoProfiles
         var since = today.AddDays(-120);
         Home home = name switch
         {
-            "pool" => new() { Look = new HomeParams { Type = "bungalow", Roof = "gable", Garage = "single", Porch = "porch", Pool = true, Chimney = true, Wall = "siding", WallColor = "sage", Trees = 2 }, Heating = Heating.HeatPump, Name = "Chez nous" },
+            "pool" => new() { Look = new HomeParams { Type = "bungalow", Roof = "hip", Garage = "single", Porch = "porch", Pool = true, Chimney = true, Fence = true, Wall = "brick", WallColor = "clay", Trees = 2 }, Name = "Chez nous" },
             "condo" => new() { Look = new HomeParams { Type = "lowrise", Floor = 3, Side = "left", Wall = "brick", WallColor = "buff" }, Heating = Heating.Baseboard, PowerSource = PowerSource.Connected, Name = "Le nid" },
             "renter" => new() { Look = new HomeParams { Type = "storey2", Roof = "hip", Wall = "brick", WallColor = "clay", Chimney = true }, Tenure = Tenure.Rent, Heating = Heating.Gas },
             "plex" => new() { Look = new HomeParams { Type = "plex", Floor = 2, Wall = "brick", WallColor = "charcoal", Fence = true }, Heating = Heating.Baseboard },
@@ -25,9 +25,17 @@ public static class DemoProfiles
         // a little history: some care done, some not; readings; a set-aside; a project under way
         foreach (var c in s.Items.OfType<CareItem>().Where(c => c.EveryDays is <= 90).Take(3)) s = Actions.MarkDone(s, c.Id, today.AddDays(-(c.EveryDays ?? 30) - 9));
         foreach (var c in s.Items.OfType<CareItem>().Skip(3).Take(3)) s = Actions.MarkDone(s, c.Id, today.AddDays(-12));
-        if (s.Items.OfType<MeterItem>().Any()) { s = Actions.LogReading(s, today.AddDays(-19), 48210); s = Actions.LogReading(s, today.AddDays(-9), 48680); }
+        if (s.Items.OfType<MeterItem>().Any())
+        {
+            // two readings ten days apart, a little under the monthly budget, so the demo home isn't over budget by accident
+            var perDay = s.Items.OfType<UsageItem>().FirstOrDefault() is { BudgetKwh: > 0 } u ? u.BudgetKwh / 30.4 : 20;
+            s = Actions.LogReading(s, today.AddDays(-19), 48210);
+            s = Actions.LogReading(s, today.AddDays(-9), 48210 + (int)Math.Round(perDay * 10 * 0.9));
+        }
         if (home.PowerSource == PowerSource.Connected) s = Actions.Do(s, "power.usage", i => i is UsageItem u ? u with { Daily = Simulate.Daily(home, u.BudgetKwh, today) } : i);
         if (s.Items.OfType<SetAsideItem>().FirstOrDefault() is { } t) s = Actions.SetAside(s, t.Id, Scoring.ExpectedAside(t, today) * 0.8m);
+        // bills kept up to date, with one coming due in three days
+        foreach (var b in s.Items.OfType<BillItem>().Where(b => b.Domain == Domain.Bills).ToList()) s = Actions.MarkPaid(s, b.Id, today.AddDays(-6));
         foreach (var b in s.Items.OfType<BillItem>().Where(b => b.Domain == Domain.Bills).Take(1)) s = s.Replace(b with { Due = today.AddDays(3) });
         var id = Actions.NewId(s, "projects", out s);
         s = Actions.Upsert(s, new ProjectItem
