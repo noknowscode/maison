@@ -101,7 +101,7 @@
         </Border>
         <TextBlock Text="Nothing needs you today." Style="{StaticResource Say}" HorizontalAlignment="Center" Visibility="{x:Bind m:Ui.Vis(ViewModel.ShowQuiet), Mode=OneWay}" />
         <Button Style="{StaticResource QuietButton}" HorizontalAlignment="Center" Command="{x:Bind ViewModel.LookAheadCommand}" AutomationProperties.Name="Preview the coming weeks">
-          <TextBlock Text="{x:Bind ViewModel.Hint, Mode=OneWay}" Style="{StaticResource Small}" Visibility="{x:Bind m:Ui.Not(ViewModel.IsFocused), Mode=OneWay}" />
+          <TextBlock Text="{x:Bind ViewModel.Hint, Mode=OneWay}" Style="{StaticResource Small}" Margin="4,0" Visibility="{x:Bind m:Ui.Not(ViewModel.IsFocused), Mode=OneWay}" />
         </Button>
       </StackPanel>
 
@@ -196,20 +196,20 @@
             <!-- the form -->
             <StackPanel Spacing="12" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsEditing), Mode=OneWay}">
               <TextBlock Text="{x:Bind ViewModel.Form.Title, Mode=OneWay}" Style="{StaticResource Title}" />
-              <TextBox Header="NAME" Text="{x:Bind ViewModel.Form.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource Serif}" FontSize="18"
+              <TextBox HeaderTemplate="{StaticResource FieldHeader}" Header="NAME" Text="{x:Bind ViewModel.Form.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource Serif}" FontSize="18"
                        Visibility="{x:Bind m:Ui.Vis(ViewModel.Form.HasName), Mode=OneWay}" />
-              <TextBox Header="{x:Bind ViewModel.Form.AmountLabel, Mode=OneWay}" Text="{x:Bind ViewModel.Form.Amount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" InputScope="Number"
+              <TextBox HeaderTemplate="{StaticResource FieldHeader}" Header="{x:Bind ViewModel.Form.AmountLabel, Mode=OneWay}" Text="{x:Bind ViewModel.Form.Amount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" InputScope="Number"
                        FontFamily="{StaticResource MonoMedium}" FontSize="16" PlaceholderText="0" Visibility="{x:Bind m:Ui.Vis(ViewModel.Form.HasAmount), Mode=OneWay}" />
-              <TextBox Header="{x:Bind ViewModel.Form.KwhLabel, Mode=OneWay}" Text="{x:Bind ViewModel.Form.Kwh, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" InputScope="Number"
+              <TextBox HeaderTemplate="{StaticResource FieldHeader}" Header="{x:Bind ViewModel.Form.KwhLabel, Mode=OneWay}" Text="{x:Bind ViewModel.Form.Kwh, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" InputScope="Number"
                        FontFamily="{StaticResource MonoMedium}" FontSize="16" PlaceholderText="0" Visibility="{x:Bind m:Ui.Vis(ViewModel.Form.HasKwh), Mode=OneWay}" />
 
               <StackPanel Spacing="10" Visibility="{x:Bind m:Ui.Vis(ViewModel.Form.IsBill), Mode=OneWay}">
-                <CalendarDatePicker Header="NEXT DUE" Date="{x:Bind ViewModel.Form.Due, Mode=TwoWay}" HorizontalAlignment="Stretch" />
+                <CalendarDatePicker HeaderTemplate="{StaticResource FieldHeader}" Header="NEXT DUE" Date="{x:Bind ViewModel.Form.Due, Mode=TwoWay}" HorizontalAlignment="Stretch" />
                 <TextBlock Text="REPEATS" Style="{StaticResource Kicker}" />
                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.Form.BillEveryOptions, Mode=OneWay}" ItemTemplate="{StaticResource FormChip}">
                   <ItemsRepeater.Layout><UniformGridLayout MinItemWidth="60" MinColumnSpacing="8" ItemsStretch="Fill" MaximumRowsOrColumns="3" /></ItemsRepeater.Layout>
                 </ItemsRepeater>
-                <ToggleSwitch Header="ON AUTOPAY" IsOn="{x:Bind ViewModel.Form.Autopay, Mode=TwoWay}" />
+                <ToggleSwitch HeaderTemplate="{StaticResource FieldHeader}" Header="ON AUTOPAY" IsOn="{x:Bind ViewModel.Form.Autopay, Mode=TwoWay}" />
               </StackPanel>
 
               <StackPanel Spacing="10" Visibility="{x:Bind m:Ui.Vis(ViewModel.Form.IsCare), Mode=OneWay}">

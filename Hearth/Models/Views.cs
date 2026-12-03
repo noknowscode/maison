@@ -59,3 +59,10 @@ public sealed class VisConverter : Microsoft.UI.Xaml.Data.IValueConverter
     public object Convert(object value, Type targetType, object parameter, string language) => value is true ? Visibility.Visible : Visibility.Collapsed;
     public object ConvertBack(object value, Type targetType, object parameter, string language) => value is Visibility.Visible;
 }
+
+/// <summary>bool to Visibility, inverted.</summary>
+public sealed class NotVisConverter : Microsoft.UI.Xaml.Data.IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, string language) => value is true ? Visibility.Collapsed : Visibility.Visible;
+    public object ConvertBack(object value, Type targetType, object parameter, string language) => value is Visibility.Collapsed;
+}

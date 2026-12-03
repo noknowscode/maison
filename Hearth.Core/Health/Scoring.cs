@@ -196,7 +196,7 @@ public static class Scoring
             sched = Schedule(progress, 100.0 * (today.DayNumber - p.Started.DayNumber) / span, today > t);
         }
         var s = Math.Min(mom, sched);
-        var status = (p.Steps.Length == 0 ? "no steps yet" : $"{p.Done} of {p.Steps.Length} steps") + (p.Target is DateOnly tt ? (today > tt ? " · past target" : " · due " + Words.Date(tt)) : "");
+        var status = (p.Steps.Length == 0 ? "no steps yet" : $"{p.Done} of {p.Steps.Length} step{(p.Steps.Length == 1 ? "" : "s")}") + (p.Target is DateOnly tt ? (today > tt ? " · past target" : " · due " + Words.Date(tt)) : "");
         var say = sched < 85 && p.Target is DateOnly t2 ? $"{Words.Cap(NounOf(p))} is behind for {Words.Date(t2)}." : mom < 85 ? $"{Words.Cap(NounOf(p))} hasn't moved in {Words.Span(today.DayNumber - lastStep.DayNumber)}." : "";
         return new Scored(p, s, w, status, false, false, p.Steps.Length == 0 ? "Add step" : "Tick step", say);
     }

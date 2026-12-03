@@ -40,13 +40,6 @@ public partial class App : Application
         if (Environment.GetEnvironmentVariable("APP_NO_HOTDESIGN") != "1") MainWindow.UseStudio();
 #endif
         MainWindow.SetWindowIcon();
-#if DEBUG
-        if (Environment.GetEnvironmentVariable("HEARTH_DIAG") == "1")
-        {
-            foreach (var make in new Func<object>[] { () => new OnboardingPage(), () => new HomePage() })
-                try { make(); File.AppendAllText("/tmp/hearth-diag.txt", "ok\n"); } catch (Exception ex) { File.AppendAllText("/tmp/hearth-diag.txt", ex + "\n----\n"); }
-        }
-#endif
 
         // a saved home opens straight to it; otherwise onboarding builds one
         Host = await MainWindow.InitializeNavigationAsync(

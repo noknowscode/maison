@@ -258,17 +258,19 @@ public sealed partial class OnboardingViewModel : ObservableObject
         // a connected account starts with 30 days of (simulated) use
         if (home.PowerSource == PowerSource.Connected)
             state = Actions.Do(state, "power.usage", i => i is UsageItem u && u.Daily.IsDefaultOrEmpty ? u with { Daily = Simulate.Daily(home, u.BudgetKwh, today) } : i);
-        _store.Save(state);
         if (_edit)
         {
             var parts = new List<string>();
             if (change.Added.Count > 0) parts.Add("Added " + string.Join(", ", change.Added.Select(a => a.Name.ToLowerInvariant())));
             if (change.Removed.Count > 0) parts.Add("removed " + string.Join(", ", change.Removed.Select(a => a.Name.ToLowerInvariant())));
             if (change.Kept.Count > 0) parts.Add("kept " + string.Join(", ", change.Kept.Select(a => a.Name.ToLowerInvariant())) + " (no longer matches your home)");
+            // the note is set before saving, so the home screen picks it up when it refreshes
             _store.Note = parts.Count > 0 ? Words.Cap(string.Join("; ", parts)) + "." : "Saved. Nothing to add or remove.";
+            _store.Save(state);
             await _nav.NavigateBackAsync(this);
             return;
         }
+        _store.Save(state);
         Reveal = state.Items.GroupBy(i => i.Domain).OrderBy(gr => Array.IndexOf(Scoring.Order, gr.Key)).Select(gr => new RevealGroup(gr.Key.ToString(),
             gr.Select(i => new RevealLine(i.Part ?? "", i.Name, RevealDetail(i))).ToList())).ToList();
         RevealCount = $"Hearth made {state.Items.Length} things to watch";

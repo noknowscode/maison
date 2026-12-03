@@ -9,6 +9,7 @@
 
   <Page.Resources>
     <m:VisConverter x:Key="Vis" />
+    <m:NotVisConverter x:Key="NotVis" />
     <DataTemplate x:Key="OptionChip" x:DataType="m:OptionView">
       <ToggleButton Style="{StaticResource Chip}" IsChecked="{x:Bind IsOn, Mode=OneWay}" Command="{x:Bind Pick}" Content="{x:Bind Label}"
                     AutomationProperties.Name="{x:Bind Aria}" HorizontalAlignment="Stretch" />
@@ -73,10 +74,12 @@
                       Visibility="{x:Bind m:Ui.Vis(ViewModel.ShowHouse), Mode=OneWay}"
                       AutomationProperties.Name="Your home. Drag to turn it." />
         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,18,10">
-          <Border Padding="10,6" CornerRadius="14" Background="{ThemeResource CardBrush}" BorderBrush="{ThemeResource HairBrush}" BorderThickness="1"
-                  Visibility="{x:Bind m:Ui.Vis(ViewModel.IsBuilding), Mode=OneWay}">
-            <TextBlock Text="DRAG TO TURN" Style="{StaticResource Kicker}" FontSize="9" />
-          </Border>
+          <Grid Visibility="{x:Bind m:Ui.Vis(ViewModel.IsBuilding), Mode=OneWay}">
+            <Border Padding="10,6" CornerRadius="14" Background="{ThemeResource CardBrush}" BorderBrush="{ThemeResource HairBrush}" BorderThickness="1"
+                    Visibility="{Binding IsTurned, ElementName=Island, Converter={StaticResource NotVis}}">
+              <TextBlock Text="DRAG TO TURN" Style="{StaticResource Kicker}" FontSize="9" />
+            </Border>
+          </Grid>
           <Button Style="{StaticResource GhostButton}" MinHeight="32" Padding="12,6" Command="{Binding ResetCommand, ElementName=Island}" FontSize="10"
                   Visibility="{Binding IsTurned, ElementName=Island, Converter={StaticResource Vis}}" Content="RESET VIEW" />
         </StackPanel>
