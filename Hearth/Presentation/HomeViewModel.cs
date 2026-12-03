@@ -108,7 +108,7 @@ public sealed partial class HomeViewModel : ObservableObject
     {
         if (_focus is not Domain d) return;
         var next = S.CountOf(d) switch { Weighting.Auto => Weighting.More, Weighting.More => Weighting.Less, _ => Weighting.Auto };
-        _store.Save(S with { Counts = S.Counts.SetItem(d, next) });
+        Save(S with { Counts = S.Counts.SetItem(d, next) });
     }
 
     public string MetricBig => _focus switch
@@ -150,7 +150,13 @@ public sealed partial class HomeViewModel : ObservableObject
         return inSeason ? Math.Clamp((Today.DayNumber - (due.DayNumber - interval)) / (double)interval, 0, 1) : 0;
     }
 
-    void Save(HearthState s) => _store.Save(s);
+    /// <summary>Every change goes through here. While previewing the coming weeks nothing is saved, so no history is dated in the future.</summary>
+    void Save(HearthState s)
+    {
+        if (Previewing) { Note = ReadOnlyNote; return; }
+        _store.Save(s);
+    }
+    const string ReadOnlyNote = "Preview is read-only. Tap Back to today to make changes.";
 
     /// <summary>The row's main action, which is also the Next card's.</summary>
     void Act(Scored s)
@@ -320,9 +326,30 @@ public sealed partial class HomeViewModel : ObservableObject
         await _theme.SetThemeAsync(_theme.IsDark ? AppTheme.Light : AppTheme.Dark);
         OnPropertyChanged(nameof(IsNight));
     }
-    [RelayCommand] async Task EditHome() { _focus = null; Form = null; await _nav.NavigateRouteAsync(this, "Onboarding"); }
+    [RelayCommand]
+    async Task EditHome()
+    {
+        if (Previewing) { Note = ReadOnlyNote; return; }
+        _focus = null; Form = null; await _nav.NavigateRouteAsync(this, "Onboarding");
+    }
 
-    /// <summary>Prototype tool: look ahead a few weeks to see tasks fall due (resets on restart).</summary>
-    [RelayCommand] void LookAhead() { _clock.OffsetDays = _clock.OffsetDays >= 60 ? 0 : _clock.OffsetDays + 30; Refresh(); }
-    public string LookAheadLabel => _clock.OffsetDays == 0 ? "" : $"PREVIEW +{_clock.OffsetDays} DAYS";
+    // ---------- look-ahead (Debug builds only) ----------
+    /// <summary>Tapping the date previews the coming weeks, in Debug builds only. Release builds never move the clock.</summary>
+#if DEBUG
+    public bool CanLookAhead => true;
+#else
+    public bool CanLookAhead => false;
+#endif
+    public bool Previewing => _clock.OffsetDays != 0;
+    public string PreviewText => $"Preview, {_clock.OffsetDays} days ahead. Changes are off.";
+
+    [RelayCommand]
+    void LookAhead()
+    {
+        if (!CanLookAhead) return;
+        _clock.OffsetDays = _clock.OffsetDays >= 60 ? 0 : _clock.OffsetDays + 30;
+        _focus = null; Form = null;
+        Refresh();
+    }
+    [RelayCommand] void BackToToday() { _clock.OffsetDays = 0; Refresh(); }
 }

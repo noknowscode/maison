@@ -34,10 +34,12 @@
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
         <TextBlock Text="Hearth" Style="{StaticResource Brand}" VerticalAlignment="Center" />
-        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,6,0">
+        <!-- the date; in Debug builds only, tapping it previews the coming weeks (U1) -->
+        <Button Grid.Column="1" Style="{StaticResource QuietButton}" Padding="6,4" Margin="0,0,2,0" VerticalAlignment="Center"
+                Command="{x:Bind ViewModel.LookAheadCommand}" IsHitTestVisible="{x:Bind ViewModel.CanLookAhead}" IsTabStop="{x:Bind ViewModel.CanLookAhead}"
+                AutomationProperties.Name="{x:Bind ViewModel.DateText, Mode=OneWay}">
           <TextBlock Text="{x:Bind ViewModel.DateText, Mode=OneWay}" Style="{StaticResource Kicker}" HorizontalAlignment="Right" />
-          <TextBlock Text="{x:Bind ViewModel.LookAheadLabel, Mode=OneWay}" Style="{StaticResource Kicker}" FontSize="8" HorizontalAlignment="Right" Visibility="{x:Bind m:Ui.Has(ViewModel.LookAheadLabel), Mode=OneWay}" />
-        </StackPanel>
+        </Button>
         <Button Grid.Column="2" Style="{StaticResource IconButton}" Command="{x:Bind ViewModel.EditHomeCommand}" AutomationProperties.Name="Edit your home">
           <FontIcon Glyph="&#xE70F;" FontSize="15" />
         </Button>
@@ -48,6 +50,19 @@
 
       <!-- lede and Home bar -->
       <StackPanel Grid.Row="1" Padding="22,4,22,0" Spacing="6">
+        <Border Background="{ThemeResource InkBrush}" CornerRadius="{StaticResource CardRadius}" Padding="16,6,6,6" Margin="0,0,0,8"
+                Visibility="{x:Bind m:Ui.Vis(ViewModel.Previewing), Mode=OneWay}">
+          <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{x:Bind ViewModel.PreviewText, Mode=OneWay}" Style="{StaticResource Small}" Foreground="{ThemeResource OnInkBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Style="{StaticResource QuietButton}" Padding="10,8" Command="{x:Bind ViewModel.BackToTodayCommand}">
+              <TextBlock Text="Back to today" Style="{StaticResource Small}" Foreground="{ThemeResource OnInkBrush}" />
+            </Button>
+          </Grid>
+        </Border>
         <StackPanel Spacing="6" Visibility="{x:Bind m:Ui.Not(ViewModel.IsFocused), Mode=OneWay}">
           <TextBlock Text="HOME HEALTH" Style="{StaticResource Kicker}" />
           <TextBlock Text="{x:Bind ViewModel.Headline, Mode=OneWay}" Style="{StaticResource Lede}" MaxLines="3" TextTrimming="WordEllipsis" />
@@ -100,9 +115,8 @@
           </Grid>
         </Border>
         <TextBlock Text="Nothing needs you today." Style="{StaticResource Say}" HorizontalAlignment="Center" Visibility="{x:Bind m:Ui.Vis(ViewModel.ShowQuiet), Mode=OneWay}" />
-        <Button Style="{StaticResource QuietButton}" HorizontalAlignment="Center" Command="{x:Bind ViewModel.LookAheadCommand}" AutomationProperties.Name="Preview the coming weeks">
-          <TextBlock Text="{x:Bind ViewModel.Hint, Mode=OneWay}" Style="{StaticResource Small}" Margin="4,0" Visibility="{x:Bind m:Ui.Not(ViewModel.IsFocused), Mode=OneWay}" />
-        </Button>
+        <TextBlock Text="{x:Bind ViewModel.Hint, Mode=OneWay}" Style="{StaticResource Small}" HorizontalAlignment="Center" Margin="4,6"
+                   Visibility="{x:Bind m:Ui.Not(ViewModel.IsFocused), Mode=OneWay}" />
       </StackPanel>
 
       <!-- the domain sheet -->
