@@ -29,9 +29,13 @@ public sealed record RevealGroup(string Title, IReadOnlyList<RevealLine> Lines);
 /// Empty marks a domain with nothing to measure yet (a new home's Projects): drawn as a bare track, still tappable.</summary>
 public sealed partial record SegView(string Key, string Label, double Share, double Score, bool Hot = false, bool Empty = false);
 
-public sealed partial record RowView(string Id, string Name, string Status, string Counts, string Action, double Progress, bool Overdue, ICommand Act, ICommand Edit, bool Orphan = false)
+/// <summary>One row in a domain sheet. Needs marks a row that would qualify for Next (counted, scoring under 90):
+/// only those get the filled ink action, so the one that needs you stands out (L1).</summary>
+public sealed partial record RowView(string Id, string Name, string Status, string Counts, string Action, double Progress, bool Overdue, ICommand Act, ICommand Edit, bool Orphan = false, bool Needs = false)
 {
     public bool HasAction => Action.Length > 0;
+    public bool ShowInk => HasAction && Needs;
+    public bool ShowGhost => HasAction && !Needs;
     public string Aria => $"{Name}, {Status}, {Counts}";
 }
 

@@ -146,7 +146,8 @@ public sealed partial class HomeViewModel : ObservableObject
             _ => 0,
         };
         var status = (s.Item.Orphan ? "no longer matches your home · " : "") + s.Status;
-        return new RowView(s.Item.Id, s.Item.Name, status, counts, s.Action, progress, s.Overdue, new RelayCommand(() => Act(s)), new RelayCommand(() => Edit(s.Item)), s.Item.Orphan);
+        var needs = s.Counted && s.Score < Scoring.NextBelow;
+        return new RowView(s.Item.Id, s.Item.Name, status, counts, s.Action, progress, s.Overdue, new RelayCommand(() => Act(s)), new RelayCommand(() => Edit(s.Item)), s.Item.Orphan, needs);
     }
     double CareProgress(CareItem c)
     {

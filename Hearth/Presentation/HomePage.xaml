@@ -190,8 +190,11 @@
                         <ProgressBar Value="{x:Bind Progress}" Maximum="1" Height="3" MinHeight="3" Foreground="{ThemeResource InkBrush}" Background="{ThemeResource TrackBrush}"
                                      Margin="0,4,0,0" MaxWidth="240" HorizontalAlignment="Left" Width="240" Visibility="{x:Bind m:Ui.Pos(Progress)}" />
                       </StackPanel>
+                      <!-- the filled action only on a row that needs you; the rest stay quiet (L1) -->
                       <Button Grid.Column="1" Style="{StaticResource InkButton}" MinWidth="88" Padding="14,11" Command="{x:Bind Act}" Content="{x:Bind Action}"
-                              VerticalAlignment="Center" Visibility="{x:Bind m:Ui.Vis(HasAction)}" />
+                              VerticalAlignment="Center" Visibility="{x:Bind m:Ui.Vis(ShowInk)}" />
+                      <Button Grid.Column="1" Style="{StaticResource GhostButton}" MinWidth="88" Padding="14,11" Command="{x:Bind Act}" Content="{x:Bind Action}"
+                              VerticalAlignment="Center" Visibility="{x:Bind m:Ui.Vis(ShowGhost)}" />
                     </Grid>
                   </DataTemplate>
                 </ItemsRepeater.ItemTemplate>
