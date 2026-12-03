@@ -1,0 +1,241 @@
+<!-- One quiet button template for every variant: a border and its content; pressed dims and settles, disabled fades. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <ControlTemplate x:Key="QuietButtonTemplate" TargetType="ButtonBase">
+    <Grid x:Name="Root" Background="Transparent" RenderTransformOrigin="0.5,0.5">
+      <Grid.RenderTransform>
+        <ScaleTransform x:Name="Press" ScaleX="1" ScaleY="1" />
+      </Grid.RenderTransform>
+      <VisualStateManager.VisualStateGroups>
+        <VisualStateGroup x:Name="CommonStates">
+          <VisualState x:Name="Normal" />
+          <VisualState x:Name="PointerOver">
+            <VisualState.Setters>
+              <Setter Target="Body.Opacity" Value="0.92" />
+            </VisualState.Setters>
+          </VisualState>
+          <VisualState x:Name="Pressed">
+            <VisualState.Setters>
+              <Setter Target="Body.Opacity" Value="0.72" />
+              <Setter Target="Press.ScaleX" Value="0.98" />
+              <Setter Target="Press.ScaleY" Value="0.98" />
+            </VisualState.Setters>
+          </VisualState>
+          <VisualState x:Name="Disabled">
+            <VisualState.Setters>
+              <Setter Target="Root.Opacity" Value="0.4" />
+            </VisualState.Setters>
+          </VisualState>
+        </VisualStateGroup>
+      </VisualStateManager.VisualStateGroups>
+      <Border x:Name="Body"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="{TemplateBinding CornerRadius}"
+              Padding="{TemplateBinding Padding}">
+        <ContentPresenter x:Name="Content"
+                          Content="{TemplateBinding Content}"
+                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                          Foreground="{TemplateBinding Foreground}"
+                          FontFamily="{TemplateBinding FontFamily}"
+                          FontSize="{TemplateBinding FontSize}" />
+      </Border>
+    </Grid>
+  </ControlTemplate>
+
+  <Style x:Key="QuietButton" TargetType="Button">
+    <Setter Property="Template" Value="{StaticResource QuietButtonTemplate}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{ThemeResource InkBrush}" />
+    <Setter Property="FontFamily" Value="{StaticResource MonoMedium}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="{StaticResource ButtonRadius}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="UseSystemFocusVisuals" Value="True" />
+  </Style>
+
+  <Style x:Key="InkButton" TargetType="Button" BasedOn="{StaticResource QuietButton}">
+    <Setter Property="Background" Value="{ThemeResource InkBrush}" />
+    <Setter Property="Foreground" Value="{ThemeResource OnInkBrush}" />
+    <Setter Property="Padding" Value="20,13" />
+    <Setter Property="MinHeight" Value="46" />
+  </Style>
+
+  <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource QuietButton}">
+    <Setter Property="BorderBrush" Value="{ThemeResource HairBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Background" Value="{ThemeResource CardBrush}" />
+    <Setter Property="Padding" Value="16,11" />
+    <Setter Property="MinHeight" Value="44" />
+  </Style>
+
+  <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource QuietButton}">
+    <Setter Property="Width" Value="44" />
+    <Setter Property="Height" Value="44" />
+    <Setter Property="CornerRadius" Value="22" />
+  </Style>
+
+  <!-- an item name you can tap to edit: serif, underlined by a hairline -->
+  <Style x:Key="NameButton" TargetType="Button" BasedOn="{StaticResource QuietButton}">
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="FontFamily" Value="{StaticResource Serif}" />
+    <Setter Property="FontSize" Value="19" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="BorderBrush" Value="{ThemeResource HairBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="0,0,0,1" />
+  </Style>
+
+  <!-- options: a chip that is filled with ink when chosen (text content only; swatches use SwatchChip) -->
+  <ControlTemplate x:Key="ChipTemplate" TargetType="ToggleButton">
+    <Grid x:Name="Root" Background="Transparent" RenderTransformOrigin="0.5,0.5">
+      <Grid.RenderTransform>
+        <ScaleTransform x:Name="Press" ScaleX="1" ScaleY="1" />
+      </Grid.RenderTransform>
+      <VisualStateManager.VisualStateGroups>
+        <VisualStateGroup x:Name="CommonStates">
+          <VisualState x:Name="Normal" />
+          <VisualState x:Name="PointerOver" />
+          <VisualState x:Name="Pressed">
+            <VisualState.Setters>
+              <Setter Target="Press.ScaleX" Value="0.98" />
+              <Setter Target="Press.ScaleY" Value="0.98" />
+              <Setter Target="Body.Opacity" Value="0.8" />
+            </VisualState.Setters>
+          </VisualState>
+          <VisualState x:Name="Disabled">
+            <VisualState.Setters>
+              <Setter Target="Root.Opacity" Value="0.4" />
+            </VisualState.Setters>
+          </VisualState>
+          <VisualState x:Name="Checked">
+            <VisualState.Setters>
+              <Setter Target="Body.Background" Value="{ThemeResource InkBrush}" />
+              <Setter Target="Body.BorderBrush" Value="{ThemeResource InkBrush}" />
+              <Setter Target="Content.Foreground" Value="{ThemeResource OnInkBrush}" />
+            </VisualState.Setters>
+          </VisualState>
+          <VisualState x:Name="CheckedPointerOver">
+            <VisualState.Setters>
+              <Setter Target="Body.Background" Value="{ThemeResource InkBrush}" />
+              <Setter Target="Body.BorderBrush" Value="{ThemeResource InkBrush}" />
+              <Setter Target="Content.Foreground" Value="{ThemeResource OnInkBrush}" />
+            </VisualState.Setters>
+          </VisualState>
+          <VisualState x:Name="CheckedPressed">
+            <VisualState.Setters>
+              <Setter Target="Body.Background" Value="{ThemeResource InkBrush}" />
+              <Setter Target="Content.Foreground" Value="{ThemeResource OnInkBrush}" />
+              <Setter Target="Press.ScaleX" Value="0.98" />
+              <Setter Target="Press.ScaleY" Value="0.98" />
+            </VisualState.Setters>
+          </VisualState>
+        </VisualStateGroup>
+      </VisualStateManager.VisualStateGroups>
+      <Border x:Name="Body"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="{TemplateBinding CornerRadius}"
+              Padding="{TemplateBinding Padding}">
+        <TextBlock x:Name="Content"
+                   Text="{TemplateBinding Content}"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   TextAlignment="Center"
+                   TextWrapping="NoWrap"
+                   TextTrimming="CharacterEllipsis"
+                   Foreground="{TemplateBinding Foreground}"
+                   FontFamily="{TemplateBinding FontFamily}"
+                   FontSize="{TemplateBinding FontSize}" />
+      </Border>
+    </Grid>
+  </ControlTemplate>
+
+  <ControlTemplate x:Key="SwatchChipTemplate" TargetType="ToggleButton">
+    <Grid x:Name="Root" Background="Transparent" RenderTransformOrigin="0.5,0.5">
+      <Grid.RenderTransform>
+        <ScaleTransform x:Name="Press" ScaleX="1" ScaleY="1" />
+      </Grid.RenderTransform>
+      <VisualStateManager.VisualStateGroups>
+        <VisualStateGroup x:Name="CommonStates">
+          <VisualState x:Name="Normal" />
+          <VisualState x:Name="PointerOver" />
+          <VisualState x:Name="Pressed">
+            <VisualState.Setters>
+              <Setter Target="Press.ScaleX" Value="0.98" />
+              <Setter Target="Press.ScaleY" Value="0.98" />
+              <Setter Target="Body.Opacity" Value="0.8" />
+            </VisualState.Setters>
+          </VisualState>
+          <VisualState x:Name="Disabled">
+            <VisualState.Setters>
+              <Setter Target="Root.Opacity" Value="0.4" />
+            </VisualState.Setters>
+          </VisualState>
+          <VisualState x:Name="Checked">
+            <VisualState.Setters>
+              <Setter Target="Body.BorderThickness" Value="2" />
+              <Setter Target="Body.BorderBrush" Value="{ThemeResource InkBrush}" />
+              </VisualState.Setters>
+          </VisualState>
+          <VisualState x:Name="CheckedPointerOver">
+            <VisualState.Setters>
+              <Setter Target="Body.BorderThickness" Value="2" />
+              <Setter Target="Body.BorderBrush" Value="{ThemeResource InkBrush}" />
+              </VisualState.Setters>
+          </VisualState>
+          <VisualState x:Name="CheckedPressed">
+            <VisualState.Setters>
+              <Setter Target="Body.BorderThickness" Value="2" />
+              <Setter Target="Body.BorderBrush" Value="{ThemeResource InkBrush}" />
+              <Setter Target="Press.ScaleX" Value="0.98" />
+              <Setter Target="Press.ScaleY" Value="0.98" />
+            </VisualState.Setters>
+          </VisualState>
+        </VisualStateGroup>
+      </VisualStateManager.VisualStateGroups>
+      <Border x:Name="Body"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="{TemplateBinding CornerRadius}"
+              Padding="{TemplateBinding Padding}">
+        <ContentPresenter x:Name="Content"
+                          Content="{TemplateBinding Content}"
+                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          Foreground="{TemplateBinding Foreground}"
+                          FontFamily="{TemplateBinding FontFamily}"
+                          FontSize="{TemplateBinding FontSize}" />
+      </Border>
+    </Grid>
+  </ControlTemplate>
+
+  <Style x:Key="Chip" TargetType="ToggleButton">
+    <Setter Property="Template" Value="{StaticResource ChipTemplate}" />
+    <Setter Property="Background" Value="{ThemeResource FaintBrush}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource HairBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{ThemeResource InkBrush}" />
+    <Setter Property="FontFamily" Value="{StaticResource Serif}" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="Padding" Value="14,10" />
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+  <Style x:Key="SwatchChip" TargetType="ToggleButton" BasedOn="{StaticResource Chip}">
+    <Setter Property="Template" Value="{StaticResource SwatchChipTemplate}" />
+  </Style>
+</ResourceDictionary>

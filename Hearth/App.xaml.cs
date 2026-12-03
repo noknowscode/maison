@@ -5,92 +5,71 @@ namespace Hearth;
 
 public partial class App : Application
 {
-    /// <summary>
-    /// Initializes the singleton application object. This is the first line of authored code
-    /// executed, and as such is the logical equivalent of main() or WinMain().
-    /// </summary>
-    public App()
-    {
-        this.InitializeComponent();
-    }
+    public App() => InitializeComponent();
 
     protected Window? MainWindow { get; private set; }
+    /// <summary>The UI thread's queue: view models are created off it by navigation.</summary>
+    public static Microsoft.UI.Dispatching.DispatcherQueue? Ui { get; private set; }
     protected IHost? Host { get; private set; }
 
-    [SuppressMessage("Trimming", "IL2026:Members annotated with 'RequiresUnreferencedCodeAttribute' require dynamic access otherwise can break functionality when trimming application code", Justification = "Uno.Extensions APIs are used in a way that is safe for trimming in this template context.")]
+    [SuppressMessage("Trimming", "IL2026", Justification = "Uno.Extensions APIs are used in a trim-safe way here, as in the template.")]
     protected async override void OnLaunched(LaunchActivatedEventArgs args)
     {
+        Ui = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
         var builder = this.CreateBuilder(args)
-            // Add navigation support for toolkit controls such as TabBar and NavigationView
             .UseToolkitNavigation()
             .Configure(host => host
 #if DEBUG
-                // Switch to Development environment when running in DEBUG
                 .UseEnvironment(Environments.Development)
 #endif
                 .UseLogging(configure: (context, logBuilder) =>
-                {
-                    // Configure log levels for different categories of logging
-                    logBuilder
-                        .SetMinimumLevel(
-                            context.HostingEnvironment.IsDevelopment() ?
-                                LogLevel.Information :
-                                LogLevel.Warning)
-
-                        // Default filters for core Uno Platform namespaces
-                        .CoreLogLevel(LogLevel.Warning);
-
-                    // Uno Platform namespace filter groups
-                    // Uncomment individual methods to see more detailed logging
-                    //// Generic Xaml events
-                    //logBuilder.XamlLogLevel(LogLevel.Debug);
-                    //// Layout specific messages
-                    //logBuilder.XamlLayoutLogLevel(LogLevel.Debug);
-                    //// Storage messages
-                    //logBuilder.StorageLogLevel(LogLevel.Debug);
-                    //// Binding related messages
-                    //logBuilder.XamlBindingLogLevel(LogLevel.Debug);
-                    //// Binder memory references tracking
-                    //logBuilder.BinderMemoryReferenceLogLevel(LogLevel.Debug);
-                    //// DevServer and HotReload related
-                    //logBuilder.HotReloadCoreLogLevel(LogLevel.Information);
-                    //// Debug JS interop
-                    //logBuilder.WebAssemblyLogLevel(LogLevel.Debug);
-
-                }, enableUnoLogging: true)
-                .UseConfiguration(configure: configBuilder =>
-                    configBuilder
-                        .EmbeddedSource<App>()
-                        .Section<AppConfig>()
-                )
+                    logBuilder.SetMinimumLevel(context.HostingEnvironment.IsDevelopment() ? LogLevel.Information : LogLevel.Warning).CoreLogLevel(LogLevel.Warning),
+                    enableUnoLogging: true)
+                .UseConfiguration(configure: configBuilder => configBuilder.EmbeddedSource<App>().Section<AppConfig>())
+                .UseThemeSwitching()
                 .ConfigureServices((context, services) =>
                 {
-                    // TODO: Register your services
-                    //services.AddSingleton<IMyService, MyService>();
+                    services.AddSingleton<HearthStore>();
+                    services.AddSingleton<Clock>();
                 })
-                .UseNavigation(ReactiveViewModelMappings.ViewModelMappings, RegisterRoutes)
-            );
+                .UseNavigation(RegisterRoutes));
         MainWindow = builder.Window;
 
-        #if DEBUG
-        MainWindow.UseStudio();
+#if DEBUG
+        // headless runs (screenshots in CI) set APP_NO_HOTDESIGN=1: UseStudio can hold the window without a dev server
+        if (Environment.GetEnvironmentVariable("APP_NO_HOTDESIGN") != "1") MainWindow.UseStudio();
 #endif
-                MainWindow.SetWindowIcon();
+        MainWindow.SetWindowIcon();
+#if DEBUG
+        if (Environment.GetEnvironmentVariable("HEARTH_DIAG") == "1")
+        {
+            foreach (var make in new Func<object>[] { () => new OnboardingPage(), () => new HomePage() })
+                try { make(); File.AppendAllText("/tmp/hearth-diag.txt", "ok\n"); } catch (Exception ex) { File.AppendAllText("/tmp/hearth-diag.txt", ex + "\n----\n"); }
+        }
+#endif
 
+        // a saved home opens straight to it; otherwise onboarding builds one
         Host = await MainWindow.InitializeNavigationAsync(
             () => Task.FromResult(builder.Build()),
-            initialRoute: "Main"
-        );
+            initialNavigate: async (services, navigator) =>
+            {
+                var store = services.GetRequiredService<HearthStore>();
+#if DEBUG
+                // verification runs: start fresh, or from one of the spec's test homes
+                if (Environment.GetEnvironmentVariable("HEARTH_RESET") == "1") store.Forget();
+                if (DemoProfiles.FromEnvironment(services.GetRequiredService<Clock>().Today) is { } demo) store.Save(demo);
+#endif
+                await navigator.NavigateRouteAsync(this, store.HasHome ? "Home" : "Onboarding");
+            });
     }
 
-    private static void RegisterRoutes(IViewRegistry views, IRouteRegistry routes)
+    static void RegisterRoutes(IViewRegistry views, IRouteRegistry routes)
     {
         views.Register(
-            new ViewMap<MainPage, MainModel>()
-        );
-
+            new ViewMap<OnboardingPage, OnboardingViewModel>(),
+            new ViewMap<HomePage, HomeViewModel>());
         routes.Register(
-            new RouteMap("Main", View: views.FindByViewModel<MainModel>(), IsDefault:true)
-        );
+            new RouteMap("Onboarding", View: views.FindByViewModel<OnboardingViewModel>()),
+            new RouteMap("Home", View: views.FindByViewModel<HomeViewModel>()));
     }
 }

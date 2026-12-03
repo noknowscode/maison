@@ -1,0 +1,328 @@
+using System.Collections.Immutable;
+using Uno.Extensions.Navigation;
+using Uno.Extensions.Toolkit;
+
+namespace Hearth.Presentation;
+
+/// <summary>The health screen. Every number comes from Scoring.Evaluate over the stored state; every action is one Actions.* call saved through the store.</summary>
+public sealed partial class HomeViewModel : ObservableObject
+{
+    readonly HearthStore _store; readonly Clock _clock; readonly INavigator _nav; readonly IThemeService _theme;
+    HomeScore _score = null!;
+    Domain? _focus;
+
+    public HomeViewModel(HearthStore store, Clock clock, INavigator navigator, IThemeService theme)
+    {
+        _store = store; _clock = clock; _nav = navigator; _theme = theme;
+        _store.Changed += (_, _) => Refresh();
+#if DEBUG
+        if (Enum.TryParse<Domain>(Environment.GetEnvironmentVariable("HEARTH_FOCUS"), out var f)) _focus = f;
+#endif
+        Refresh();
+    }
+
+    HearthState S => _store.State;
+    Home H => S.Home ?? new Home();
+    DateOnly Today => _clock.Today;
+
+    void Refresh()
+    {
+        _score = Scoring.Evaluate(S, Today);
+        Note = _store.Note ?? "";
+        OnPropertyChanged(string.Empty);
+    }
+
+    // ---------- header and lede ----------
+    public bool IsNight => _theme.IsDark;
+    public string DateText => Today.ToString("ddd · MMM d", System.Globalization.CultureInfo.GetCultureInfo("en-CA")).ToUpperInvariant().Replace(".", "");
+    public string Headline => Scoring.Headline(_score);
+    public string ScoreText => _score.Score is double s ? Math.Round(s).ToString() : "—";
+    public string CapNote => _score.CapNote ?? "";
+    [ObservableProperty] public partial string Note { get; set; } = "";
+    [RelayCommand] void DismissNote() { _store.Note = null; Note = ""; }
+    public string HomeAria => $"Home health {ScoreText}. " + string.Join(". ", _score.Domains.Where(d => d.Score.HasValue).Select(d => $"{d.Domain} {Math.Round(d.Score!.Value)}"));
+
+    // ---------- island ----------
+    public HomeParams Look => H.Look;
+    public Extras Parts => (H.IsCondo ? Extras.None : Extras.Meter) | (H.Owns ? Extras.Stake : Extras.None) | (H.Type.House ? Extras.Ladder : Extras.None);
+    public IReadOnlyList<Beacon> Beacons => _score.Domains.Where(d => d.Items.Count > 0 && (d.Domain != Domain.Taxes || H.Owns)).Select(d => BeaconOf(d.Domain)).ToList();
+    public Beacon? FocusBeacon => _focus is Domain f ? BeaconOf(f) : null;
+
+    /// <summary>Each beacon sits on the part it is about ("The house shows it" in the spec), falling back when the home lacks it.</summary>
+    Beacon BeaconOf(Domain d)
+    {
+        string[] marks = d switch
+        {
+            Domain.Power when S.Items.Any(i => i is SolarItem) => new[] { "solar", "meter", "unit", "door" },
+            Domain.Power => new[] { "meter", "unit", "door" },
+            Domain.Bills => new[] { "mailbox", "lobby", "door" },
+            Domain.Taxes => new[] { "stake", "door" },
+            Domain.Care => _score.Of(Domain.Care).Items.Where(i => i.Counted && i.Item.Mark != null).OrderBy(i => i.Score).Select(i => i.Item.Mark!).Append("door").ToArray(),
+            _ => new[] { "ladder", "garage", "door" },
+        };
+        return new Beacon(d, marks, d.ToString());
+    }
+
+    // ---------- Home bar ----------
+    public IReadOnlyList<SegView> HomeSegs => _score.Domains.Where(d => d.Score.HasValue)
+        .Select(d => new SegView(d.Domain.ToString(), d.Domain.ToString().ToUpperInvariant(), d.Share, d.Score!.Value, _focus == d.Domain)).ToList();
+    public string FocusKey => _focus?.ToString() ?? "";
+
+    // ---------- Next ----------
+    public bool HasNext => _score.Next != null && _focus == null;
+    public string NextKicker => _score.Next is { } n ? "NEXT · " + n.Item.Domain.ToString().ToUpperInvariant() : "";
+    public string NextName => _score.Next?.Item.Name ?? "";
+    public string NextStatus => _score.Next?.Status ?? "";
+    public string NextAction => _score.Next is { } n ? (n.Action.Length > 0 ? n.Action : "Open") : "";
+    public bool ShowQuiet => _score.Next == null && _focus == null;
+    public string Hint => _score.Score.HasValue ? "Tap a light on the house to look closer" : "";
+
+    [RelayCommand]
+    void DoNext()
+    {
+        if (_score.Next is { } n) Act(n);
+    }
+
+    // ---------- focus and the domain sheet ----------
+    public bool IsFocused => _focus != null;
+    [RelayCommand]
+    void Focus(string? domain)
+    {
+        _focus = Enum.TryParse<Domain>(domain, out var d) ? d : null; Form = null;
+        Refresh();
+    }
+    [RelayCommand] void Close() { if (Form != null) { Form = null; return; } _focus = null; Refresh(); }
+
+    DomainScore? Sheet => _focus is Domain f ? _score.Of(f) : null;
+    public string SheetKicker => _focus switch { Domain.Power => "ELECTRICITY", Domain.Bills => "MONEY OUT", Domain.Taxes => "SET ASIDE", Domain.Care => "UPKEEP", Domain.Projects => "IN PROGRESS", _ => "" };
+    public string SheetTitle => _focus?.ToString() ?? "";
+    public string SheetScore => Sheet?.Score is double s ? Math.Round(s).ToString() : "";
+    public string SheetCapped => Sheet is { Capped: true } ? $"held at {Scoring.MoneyCap}: a bill is overdue" : "";
+    public string SheetEmpty => Sheet?.Empty ?? "";
+    public string CountsLabel => Sheet is { } d ? $"{S.CountOf(d.Domain)} · {Math.Round(d.Share * 100)}%" : "";
+    public string Say => Sheet?.Items.Where(i => i.Say.Length > 0 && i.Counted).OrderBy(i => i.Score).Select(i => i.Say).FirstOrDefault() ?? (Sheet?.Score >= 85 ? "Nothing here needs you." : "");
+    public IReadOnlyList<SegView> SheetSegs => Sheet?.Items.Where(i => i.Counted).Select(i => new SegView(i.Item.Id, i.Item.Name, i.Share, i.Score!.Value)).ToList() ?? new List<SegView>();
+
+    [RelayCommand]
+    void CycleCounts()
+    {
+        if (_focus is not Domain d) return;
+        var next = S.CountOf(d) switch { Weighting.Auto => Weighting.More, Weighting.More => Weighting.Less, _ => Weighting.Auto };
+        _store.Save(S with { Counts = S.Counts.SetItem(d, next) });
+    }
+
+    public string MetricBig => _focus switch
+    {
+        Domain.Power => S.Items.OfType<UsageItem>().FirstOrDefault() is { } u && Scoring.MonthlyUse(u, S.Items.OfType<MeterItem>().FirstOrDefault(), H.PowerSource, Today) is double m ? Words.Kwh(m) : "—",
+        Domain.Bills => Words.Money(S.Items.OfType<BillItem>().Where(b => b.Domain == Domain.Bills && !b.Autopay && b.Due.DayNumber - Today.DayNumber <= 30 && !(b.PaidOn is DateOnly p && Today.DayNumber - p.DayNumber <= 25)).Sum(b => b.Amount)),
+        Domain.Taxes => S.Items.OfType<SetAsideItem>().FirstOrDefault()?.SetAside is decimal a ? Words.Money(a) : "—",
+        Domain.Care => Sheet!.Items.Count(i => i.Counted).ToString(),
+        Domain.Projects => S.Items.OfType<ProjectItem>().Count(p => !p.Finished).ToString(),
+        _ => "",
+    };
+    public string MetricCaption => _focus switch
+    {
+        Domain.Power => S.Items.OfType<UsageItem>().FirstOrDefault() is { } u ? (MetricBig == "—" ? (H.PowerSource == PowerSource.Meter ? "a month, once you've logged two readings" : "a month") : $"a month · budget {Words.Kwh(u.BudgetKwh)}") + (H.PowerSource == PowerSource.Connected ? " · simulated Hydro-Québec data" : "") : "",
+        Domain.Bills => "due in the next 30 days · " + Sheet!.Items.Count(i => i.Overdue) + " overdue",
+        Domain.Taxes => S.Items.OfType<SetAsideItem>().FirstOrDefault() is { } t ? $"set aside of {Words.Money(Scoring.ExpectedAside(t, Today))} expected by now" : "",
+        Domain.Care => "tasks counted · " + Sheet!.Items.Count(i => i.Overdue) + " overdue · tap a name to edit it",
+        Domain.Projects => S.Items.OfType<ProjectItem>().Any() ? "under way · tap a name to edit it" : "nothing under way yet",
+        _ => "",
+    };
+
+    public IReadOnlyList<RowView> Rows => Sheet?.Items.OrderBy(i => i.Counted ? i.Score : 101).Select(RowOf).ToList() ?? new List<RowView>();
+
+    RowView RowOf(Scored s)
+    {
+        var counts = s.Counted ? $"counts {Math.Round(s.Share * 100)}%" : s.Item is SlipItem ? "counts from March" : "not counted yet";
+        double progress = s.Item switch
+        {
+            CareItem c => CareProgress(c),
+            ProjectItem p when p.Steps.Length > 0 => (double)p.Done / p.Steps.Length,
+            _ => 0,
+        };
+        var status = (s.Item.Orphan ? "no longer matches your home · " : "") + s.Status;
+        return new RowView(s.Item.Id, s.Item.Name, status, counts, s.Action, progress, s.Overdue, new RelayCommand(() => Act(s)), new RelayCommand(() => Edit(s.Item)), s.Item.Orphan);
+    }
+    double CareProgress(CareItem c)
+    {
+        var (due, interval, inSeason) = Scoring.CareCycle(c, Today);
+        return inSeason ? Math.Clamp((Today.DayNumber - (due.DayNumber - interval)) / (double)interval, 0, 1) : 0;
+    }
+
+    void Save(HearthState s) => _store.Save(s);
+
+    /// <summary>The row's main action, which is also the Next card's.</summary>
+    void Act(Scored s)
+    {
+        var id = s.Item.Id;
+        switch (s.Item)
+        {
+            case CareItem: Save(Actions.MarkDone(S, id, Today)); break;
+            case BillItem: Save(Actions.MarkPaid(S, id, Today)); break;
+            case SlipItem: Save(Actions.Receive(S, id)); break;
+            case ProjectItem p when p.Steps.Length > 0: Save(Actions.TickNext(S, id, Today)); break;
+            case SetAsideItem t when t.SetAside is decimal a && Scoring.ExpectedAside(t, Today) - a > 0: Save(Actions.AddAside(S, id, Scoring.ExpectedAside(t, Today) - a)); break;
+            case SetAsideItem t when t.SetAside != null: Save(Actions.PaidInstalment(S, id, Today)); break;
+            default: Focus(s.Item.Domain.ToString()); Edit(s.Item); break;
+        }
+    }
+
+    // ---------- forms ----------
+    [ObservableProperty] public partial FormViewModel? Form { get; set; }
+    public bool IsEditing => Form != null;
+    partial void OnFormChanged(FormViewModel? value) => OnPropertyChanged(nameof(IsEditing));
+
+    public string AddLabel => _focus switch { Domain.Bills => "Add a bill", Domain.Care => "Add a task", Domain.Projects => "Add a project", _ => "" };
+    public string PowerSwitchLabel => _focus == Domain.Power ? (H.PowerSource == PowerSource.Meter ? "Connect Hydro-Québec (simulated)" : "Read the meter instead") : "";
+
+    [RelayCommand]
+    void Add()
+    {
+        switch (_focus)
+        {
+            case Domain.Bills: Edit(new BillItem { Id = "", Name = "", Domain = Domain.Bills, Amount = 0, Due = Today.AddDays(14) }); break;
+            case Domain.Care: Edit(new CareItem { Id = "", Name = "", Domain = Domain.Care, EveryDays = 30, Stakes = Stakes.Costly, Started = Today }); break;
+            case Domain.Projects: Edit(new ProjectItem { Id = "", Name = "", Domain = Domain.Projects, Started = Today }); break;
+        }
+    }
+
+    /// <summary>Connecting is simulated in the prototype: a short wait, then 30 days of made-up daily use.</summary>
+    [ObservableProperty] public partial bool Connecting { get; set; }
+    [RelayCommand]
+    async Task SwitchPower()
+    {
+        var home = H;
+        if (home.PowerSource == PowerSource.Connected)
+        {
+            var h1 = home with { PowerSource = PowerSource.Meter };
+            var (it1, _) = Seed.Apply(h1, S.Items, Today);
+            Save(S with { Home = h1, Items = it1 });
+            return;
+        }
+        Connecting = true;
+        await Task.Delay(1400);
+        Connecting = false;
+        var h2 = home with { PowerSource = PowerSource.Connected };
+        var (it2, _) = Seed.Apply(h2, S.Items, Today);
+        var next = S with { Home = h2, Items = it2 };
+        next = Actions.Do(next, "power.usage", i => i is UsageItem u ? u with { Daily = Simulate.Daily(h2, u.BudgetKwh, Today) } : i);
+        Save(next);
+    }
+
+    void Edit(Item item)
+    {
+        var isNew = item.Id.Length == 0;
+        void Done() => Form = null;
+        FormViewModel f;
+        switch (item)
+        {
+            case BillItem b:
+                f = new FormViewModel("bill", isNew ? "New bill" : b.Name, v =>
+                {
+                    if (!v.TryAmount(out var amt) || amt <= 0) return "Enter the amount, like 120 or 120.50.";
+                    var due = v.Due is DateTimeOffset d ? DateOnly.FromDateTime(d.Date) : b.Due;
+                    var (id, s0) = IdFor(b, "bills");
+                    var nb = b with { Id = id, Name = v.Name.Trim(), Amount = amt, Due = due, Autopay = v.Autopay, EveryMonths = FormViewModel.BillChoices[v.BillEvery].Months, Edited = true, Estimated = false };
+                    Save(Actions.Upsert(s0, nb)); Done(); return null;
+                }, Done, isNew ? null : () => { Save(Actions.Remove(S, b.Id)); Done(); })
+                { Name = b.Name, Amount = b.Amount > 0 ? FormViewModel.Num(b.Amount) : "", Due = new DateTimeOffset(b.Due.ToDateTime(TimeOnly.MinValue)), Autopay = b.Autopay, BillEvery = Array.FindIndex(FormViewModel.BillChoices, c => c.Months == b.EveryMonths) is var bi && bi >= 0 ? bi : 0 };
+                if (b.Estimated) f.Note = "Hearth estimated this one. Set your own amount and date.";
+                break;
+            case CareItem c:
+                f = new FormViewModel("care", isNew ? "New task" : c.Name, v =>
+                {
+                    var (id, s0) = IdFor(c, "care");
+                    var keepWindows = !c.Windows.IsDefaultOrEmpty && v.Every == EveryIndex(c);
+                    var nc = c with
+                    {
+                        Id = id, Name = v.Name.Trim(), Noun = isNew || v.Name.Trim() != c.Name ? null : c.Noun, Stakes = (Stakes)(v.Stakes + 1), Edited = true,
+                        EveryDays = keepWindows ? null : FormViewModel.EveryChoices[v.Every].Days, Windows = keepWindows ? c.Windows : ImmutableArray<MonthDay>.Empty,
+                    };
+                    Save(Actions.Upsert(s0, nc)); Done(); return null;
+                }, Done, isNew ? null : () => { Save(Actions.Remove(S, c.Id)); Done(); })
+                { Name = c.Name, Stakes = (int)c.Stakes - 1, Every = EveryIndex(c) };
+                if (!c.Windows.IsDefaultOrEmpty) f.Note = "Due by " + string.Join(" and ", c.Windows.Select(w => w.ToString())) + " each year. Picking a different repeat replaces those dates.";
+                break;
+            case ProjectItem p:
+                f = new FormViewModel("project", isNew ? "New project" : p.Name, v =>
+                {
+                    var (id, s0) = IdFor(p, "projects");
+                    var days = v.TargetChoices[v.Target].Days;
+                    var target = v.Target == 0 ? null : days < 0 ? p.Target : (DateOnly?)Today.AddDays(days);
+                    var np = p with { Id = id, Name = v.Name.Trim(), Size = (ProjectSize)v.Size, Target = target, Edited = true, Steps = v.Steps.Select(x => new Step(x.Id, x.Text.Trim(), x.Done)).Where(x => x.Text.Length > 0).ToImmutableArray() };
+                    Save(Actions.Upsert(s0, np)); Done(); return null;
+                }, Done, isNew ? null : () => { Save(Actions.Remove(S, p.Id)); Done(); })
+                { Name = p.Name, Size = (int)p.Size };
+                if (p.Target is DateOnly tg) { f.TargetChoices.Insert(1, ("By " + Words.Date(tg), -1)); f.Target = 1; }
+                f.LoadSteps(p.Steps);
+                f.Note = "Progress is steps done out of steps. A project counts more when it's bigger and when it's due within 30 days.";
+                break;
+            case MeterItem m:
+                f = new FormViewModel("reading", "Meter reading", v =>
+                {
+                    if (!v.TryKwh(out var kwh)) return "Enter the number on the meter, in kWh.";
+                    if (!Actions.ReadingOk(S, Today, kwh)) return "That's lower than your last reading. Meters only count up: check the number.";
+                    Save(Actions.LogReading(S, Today, kwh)); Done(); return null;
+                }, Done);
+                f.Note = m.Readings.IsDefaultOrEmpty ? "Read the meter today and again in a week: Hearth works out your monthly use from the two." : $"Last reading {FormViewModel.Kwhs(m.Readings[^1].Kwh)} kWh, {Words.Ago(Today.DayNumber - m.Readings[^1].On.DayNumber)}.";
+                break;
+            case UsageItem u:
+                f = new FormViewModel("budget", "Monthly budget", v =>
+                {
+                    if (!v.TryKwh(out var kwh) || kwh <= 0) return "Enter a monthly budget in kWh.";
+                    Save(Actions.Do(S, u.Id, i => ((UsageItem)i) with { BudgetKwh = kwh, BudgetEstimated = false, Edited = true })); Done(); return null;
+                }, Done)
+                { Kwh = FormViewModel.Num(u.BudgetKwh) };
+                f.Note = u.BudgetEstimated ? "Hearth suggested this from your home and heating. The same month last year on your bill is a better budget." : "";
+                break;
+            case SolarItem so:
+                var month = new DateOnly(Today.Year, Today.Month, 1).AddMonths(-1);
+                f = new FormViewModel("solar", "Solar output", v =>
+                {
+                    if (!v.TryKwh(out var kwh)) return "Enter last month's output in kWh, from your inverter app.";
+                    Save(Actions.LogSolar(S, month, kwh)); Done(); return null;
+                }, Done);
+                f.Note = $"Expected for {month:MMMM}: about {FormViewModel.Kwhs(Scoring.ExpectedSolar(so.SystemKw, month.Month))} kWh for a {so.SystemKw:0} kW system.";
+                break;
+            case SetAsideItem t:
+                f = new FormViewModel("aside", "Municipal tax", v =>
+                {
+                    if (!v.TryAmount(out var amt)) return "Enter how much you have set aside.";
+                    Save(Actions.SetAside(S, t.Id, amt)); Done(); return null;
+                }, Done)
+                { Amount = t.SetAside is decimal a ? FormViewModel.Num(a) : "" };
+                f.Note = $"By now about {Words.Money(Scoring.ExpectedAside(t, Today))} should be aside: {Words.Money(t.Yearly)} a year ÷ 12 × months since the {Words.Date(t.LastInstalment)} instalment.";
+                break;
+            case SlipItem sl:
+                Save(Actions.Receive(S, sl.Id, !sl.Received)); return;
+            default: return;
+        }
+        Form = f;
+    }
+    (string Id, HearthState State) IdFor(Item item, string prefix)
+    {
+        if (item.Id.Length > 0) return (item.Id, S);
+        var id = Actions.NewId(S, prefix, out var next);
+        return (id, next);
+    }
+    static int EveryIndex(CareItem c)
+    {
+        var days = c.EveryDays ?? (c.Windows.Length >= 2 ? 182 : 365);
+        var best = 0; for (int i = 0; i < FormViewModel.EveryChoices.Length; i++) if (Math.Abs(FormViewModel.EveryChoices[i].Days - days) < Math.Abs(FormViewModel.EveryChoices[best].Days - days)) best = i;
+        return best;
+    }
+
+    // ---------- settings ----------
+    [RelayCommand]
+    async Task ToggleTheme()
+    {
+        await _theme.SetThemeAsync(_theme.IsDark ? AppTheme.Light : AppTheme.Dark);
+        OnPropertyChanged(nameof(IsNight));
+    }
+    [RelayCommand] async Task EditHome() { _focus = null; Form = null; await _nav.NavigateRouteAsync(this, "Onboarding"); }
+
+    /// <summary>Prototype tool: look ahead a few weeks to see tasks fall due (resets on restart).</summary>
+    [RelayCommand] void LookAhead() { _clock.OffsetDays = _clock.OffsetDays >= 60 ? 0 : _clock.OffsetDays + 30; Refresh(); }
+    public string LookAheadLabel => _clock.OffsetDays == 0 ? "" : $"PREVIEW +{_clock.OffsetDays} DAYS";
+}
