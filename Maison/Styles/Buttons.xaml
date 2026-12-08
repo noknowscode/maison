@@ -48,6 +48,51 @@
     </Grid>
   </ControlTemplate>
 
+  <!-- The quiet template with its surface centred in a taller control: a small pill keeps its look while the button around
+       it takes a 48 pt tap. Keep the two templates in step. -->
+  <ControlTemplate x:Key="PadButtonTemplate" TargetType="ButtonBase">
+    <Grid x:Name="Root" Background="Transparent" RenderTransformOrigin="0.5,0.5">
+      <Grid.RenderTransform>
+        <ScaleTransform x:Name="Press" ScaleX="1" ScaleY="1" />
+      </Grid.RenderTransform>
+      <VisualStateManager.VisualStateGroups>
+        <VisualStateGroup x:Name="CommonStates">
+          <VisualState x:Name="Normal" />
+          <VisualState x:Name="PointerOver">
+            <VisualState.Setters>
+              <Setter Target="Body.Opacity" Value="0.92" />
+            </VisualState.Setters>
+          </VisualState>
+          <VisualState x:Name="Pressed">
+            <VisualState.Setters>
+              <Setter Target="Body.Opacity" Value="0.72" />
+            </VisualState.Setters>
+          </VisualState>
+          <VisualState x:Name="Disabled">
+            <VisualState.Setters>
+              <Setter Target="Root.Opacity" Value="0.4" />
+            </VisualState.Setters>
+          </VisualState>
+        </VisualStateGroup>
+      </VisualStateManager.VisualStateGroups>
+      <Border x:Name="Body" VerticalAlignment="Center"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="{TemplateBinding CornerRadius}"
+              Padding="{TemplateBinding Padding}">
+        <ContentPresenter x:Name="Content"
+                          Content="{TemplateBinding Content}"
+                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                          Foreground="{TemplateBinding Foreground}"
+                          FontFamily="{TemplateBinding FontFamily}"
+                          FontSize="{TemplateBinding FontSize}" />
+      </Border>
+    </Grid>
+  </ControlTemplate>
+
   <Style x:Key="QuietButton" TargetType="Button">
     <Setter Property="Template" Value="{StaticResource QuietButtonTemplate}" />
     <Setter Property="Background" Value="Transparent" />
@@ -79,10 +124,12 @@
     <Setter Property="MinHeight" Value="44" />
   </Style>
 
+  <!-- 48 pt to tap (Material's minimum), 44 pt in the layout: the -2 margin keeps every glyph where it was -->
   <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource QuietButton}">
-    <Setter Property="Width" Value="44" />
-    <Setter Property="Height" Value="44" />
-    <Setter Property="CornerRadius" Value="22" />
+    <Setter Property="Width" Value="48" />
+    <Setter Property="Height" Value="48" />
+    <Setter Property="Margin" Value="-2" />
+    <Setter Property="CornerRadius" Value="24" />
   </Style>
 
   <!-- an item name you can tap to edit: serif, underlined by a hairline -->
@@ -245,15 +292,21 @@
     <Setter Property="FocusVisualMargin" Value="-3,10,-3,10" />
   </Style>
   <!-- small outlined pill for view controls over the island (Reset view) -->
+  <!-- a 32 pt pill inside a 48 pt tap; -8 keeps its 32 pt row -->
   <Style x:Key="PillButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
-    <Setter Property="MinHeight" Value="32" />
-    <Setter Property="Padding" Value="12,6" />
+    <Setter Property="Template" Value="{StaticResource PadButtonTemplate}" />
+    <Setter Property="MinHeight" Value="48" />
+    <Setter Property="Margin" Value="0,-8" />
+    <Setter Property="Padding" Value="12,9" />
     <Setter Property="FontSize" Value="10" />
   </Style>
   <!-- the counts toggle beside a sheet's bar (Auto · 20%) -->
+  <!-- a 38 pt pill inside a 48 pt tap; -5 keeps its 38 pt row -->
   <Style x:Key="CountsButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
-    <Setter Property="MinHeight" Value="38" />
-    <Setter Property="Padding" Value="14,6" />
+    <Setter Property="Template" Value="{StaticResource PadButtonTemplate}" />
+    <Setter Property="MinHeight" Value="48" />
+    <Setter Property="Margin" Value="0,-5" />
+    <Setter Property="Padding" Value="14,11" />
     <Setter Property="CornerRadius" Value="19" />
     <Setter Property="FontFamily" Value="{StaticResource Mono}" />
     <Setter Property="FontSize" Value="12" />

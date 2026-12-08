@@ -89,7 +89,7 @@
                     BeaconCommand="{x:Bind ViewModel.FocusCommand}" FocusY="0.16" Night="{x:Bind ViewModel.IsNight, Mode=OneWay}" FramePadding="18,18,18,26"
                     AutomationProperties.Name="Your home. Tap a light to look closer; drag to turn." />
       <Button Grid.Row="2" Style="{StaticResource PillButton}" Content="RESET VIEW" Command="{Binding ResetCommand, ElementName=Island}"
-              HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,20,0" Visibility="{Binding IsTurned, ElementName=Island, Converter={StaticResource Vis}}" />
+              HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,20,0" Visibility="{Binding IsTurned, ElementName=Island, Converter={StaticResource Vis}}" />
 
       <!-- Next -->
       <StackPanel x:Name="NextBlock" Grid.Row="3" Padding="20,0,20,16" Spacing="{StaticResource SpaceItem}">
@@ -150,7 +150,7 @@
                   <TextBlock Text="{x:Bind ViewModel.SheetScore, Mode=OneWay}" Style="{StaticResource DataLead}" VerticalAlignment="Bottom" Margin="0,0,0,7" />
                 </StackPanel>
               </StackPanel>
-              <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,4" Command="{x:Bind ViewModel.CloseCommand}" AutomationProperties.Name="Close">
+              <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="-2,-2,-2,2" Command="{x:Bind ViewModel.CloseCommand}" AutomationProperties.Name="Close">
                 <!-- Escape does what system Back does: closes the form, then the sheet -->
                 <Button.KeyboardAccelerators>
                   <KeyboardAccelerator Key="Escape" />
