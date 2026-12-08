@@ -36,7 +36,7 @@ public sealed partial record RowView(string Id, string Name, string Status, stri
     public bool HasAction => Action.Length > 0;
     public bool ShowInk => HasAction && Needs;
     public bool ShowGhost => HasAction && !Needs;
-    public string Aria => $"{Name}, {Status}, {Counts}";
+    public string Aria => Counts.Length > 0 ? $"{Name}, {Status}, {Counts}" : $"{Name}, {Status}";
 }
 
 public sealed partial record StepView(string Id, string Text, bool Done, ICommand Toggle, ICommand Remove);

@@ -39,7 +39,10 @@ public sealed partial class HomeViewModel : ObservableObject
     public string DateText => Today.ToString("ddd · MMM d", System.Globalization.CultureInfo.GetCultureInfo("en-CA")).ToUpperInvariant().Replace(".", "");
     public string Headline => Scoring.Headline(_score);
     public string ScoreText => _score.Score is double s ? Math.Round(s).ToString() : "—";
-    public string CapNote => _score.CapNote ?? "";
+    // when the item holding Home back is the one the headline above just named, the note only says what it costs; with a
+    // sheet open the headline is hidden, so the note names the item again
+    public string CapNote => _score.CapNote is null ? "" : _focus == null && _score.Next is { SafetyOverdue: true } n
+        && Headline.Contains(Scoring.NounOf(n.Item), StringComparison.OrdinalIgnoreCase) ? $"Held at {Scoring.SafetyCap} until that's done" : _score.CapNote;
     [ObservableProperty] public partial string Note { get; set; } = "";
     [RelayCommand] void DismissNote() { _store.Note = null; Note = ""; }
     public string HomeAria => $"Home health {ScoreText}. " + string.Join(". ", _score.Domains.Where(d => d.Score.HasValue || Shown(d)).Select(d => d.Score is double v ? $"{d.Domain} {Math.Round(v)}" : $"{d.Domain}, nothing yet"));
@@ -141,7 +144,10 @@ public sealed partial class HomeViewModel : ObservableObject
 
     RowView RowOf(Scored s)
     {
-        var counts = s.Counted ? $"counts {Math.Round(s.Share * 100)}%" : s.Item is SlipItem ? "counts from March" : "not counted yet";
+        // a row says how it counts only when that tells you something: raised stakes, or not counting yet. Its share of
+        // the domain (a percentage) is the model's business, not the reader's.
+        var counts = !s.Counted ? (s.Item is SlipItem ? "counts from March" : "not counted yet")
+            : s.Item is CareItem { Stakes: Stakes.Safety } ? "counts three times" : s.Item is CareItem { Stakes: Stakes.Costly } ? "counts twice" : "";
         double progress = s.Item switch
         {
             CareItem c => CareProgress(c),
