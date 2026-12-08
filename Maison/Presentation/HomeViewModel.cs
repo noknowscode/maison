@@ -37,12 +37,13 @@ public sealed partial class HomeViewModel : ObservableObject
     // ---------- header and lede ----------
     public bool IsNight => _theme.IsDark;
     public string DateText => Today.ToString("ddd · MMM d", System.Globalization.CultureInfo.GetCultureInfo("en-CA")).ToUpperInvariant().Replace(".", "");
-    public string Headline => Scoring.Headline(_score);
+    string RawHeadline => Scoring.Headline(_score);
+    public string Headline => Ui.Glue(RawHeadline);
     public string ScoreText => _score.Score is double s ? Math.Round(s).ToString() : "—";
     // when the item holding Home back is the one the headline above just named, the note only says what it costs; with a
     // sheet open the headline is hidden, so the note names the item again
     public string CapNote => _score.CapNote is null ? "" : _focus == null && _score.Next is { SafetyOverdue: true } n
-        && Headline.Contains(Scoring.NounOf(n.Item), StringComparison.OrdinalIgnoreCase) ? $"Held at {Scoring.SafetyCap} until that's done" : _score.CapNote;
+        && RawHeadline.Contains(Scoring.NounOf(n.Item), StringComparison.OrdinalIgnoreCase) ? $"Held at {Scoring.SafetyCap} until that's done" : _score.CapNote;
     [ObservableProperty] public partial string Note { get; set; } = "";
     [RelayCommand] void DismissNote() { _store.Note = null; Note = ""; }
     public string HomeAria => $"Home health {ScoreText}. " + string.Join(". ", _score.Domains.Where(d => d.Score.HasValue || Shown(d)).Select(d => d.Score is double v ? $"{d.Domain} {Math.Round(v)}" : $"{d.Domain}, nothing yet"));
@@ -110,7 +111,7 @@ public sealed partial class HomeViewModel : ObservableObject
     public string SheetCapped => Sheet is { Capped: true } ? $"held at {Scoring.MoneyCap}: a bill is overdue" : "";
     public string SheetEmpty => Sheet?.Empty ?? "";
     public string CountsLabel => Sheet is { Score: not null } d ? $"{S.CountOf(d.Domain)} · {Math.Round(d.Share * 100)}%" : "";
-    public string Say => Sheet?.Items.Where(i => i.Say.Length > 0 && i.Counted).OrderBy(i => i.Score).Select(i => i.Say).FirstOrDefault() ?? (Sheet?.Score >= 85 ? "Nothing here needs you." : "");
+    public string Say => Ui.Glue(Sheet?.Items.Where(i => i.Say.Length > 0 && i.Counted).OrderBy(i => i.Score).Select(i => i.Say).FirstOrDefault() ?? (Sheet?.Score >= 85 ? "Nothing here needs you." : ""));
     public IReadOnlyList<SegView> SheetSegs => Sheet?.Items.Where(i => i.Counted).Select(i => new SegView(i.Item.Id, i.Item.Name, i.Share, i.Score!.Value)).ToList() ?? new List<SegView>();
 
     [RelayCommand]

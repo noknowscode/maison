@@ -209,7 +209,7 @@
                       <!-- the filled action only on a row that needs you; the rest stay quiet (L1) -->
                       <Button Grid.Column="1" Style="{StaticResource InkButton}" MinWidth="88" MinHeight="44" Padding="14,11" Command="{x:Bind Act}" Content="{x:Bind Action}"
                               VerticalAlignment="Top" Visibility="{x:Bind m:Ui.Vis(ShowInk)}" />
-                      <Button Grid.Column="1" Style="{StaticResource GhostButton}" MinWidth="88" Padding="14,11" Command="{x:Bind Act}" Content="{x:Bind Action}"
+                      <Button Grid.Column="1" Style="{StaticResource GhostButton}" MinWidth="88" MinHeight="44" Padding="14,11" Command="{x:Bind Act}" Content="{x:Bind Action}"
                               VerticalAlignment="Top" Visibility="{x:Bind m:Ui.Vis(ShowGhost)}" />
                     </Grid>
                   </DataTemplate>

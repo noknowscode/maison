@@ -71,9 +71,6 @@
   <Style x:Key="RowTitle" TargetType="TextBlock" BasedOn="{StaticResource Body}">    <!-- a row's name in a domain sheet -->
     <Setter Property="FontSize" Value="19" />
   </Style>
-  <Style x:Key="BodySmall" TargetType="TextBlock" BasedOn="{StaticResource Body}">   <!-- reveal lines -->
-    <Setter Property="FontSize" Value="17" />
-  </Style>
   <Style x:Key="TileLabel" TargetType="TextBlock" BasedOn="{StaticResource BaseText}">
     <Setter Property="FontFamily" Value="{StaticResource Serif}" />
     <Setter Property="FontSize" Value="15" />
@@ -82,15 +79,12 @@
   <Style x:Key="SayNote" TargetType="TextBlock" BasedOn="{StaticResource Say}">      <!-- a quieter aside under a form -->
     <Setter Property="FontSize" Value="15" />
   </Style>
-  <Style x:Key="KickerSmall" TargetType="TextBlock" BasedOn="{StaticResource Kicker}"> <!-- pills and badges -->
-    <Setter Property="FontSize" Value="9" />
-  </Style>
   <Style x:Key="SmallFine" TargetType="TextBlock" BasedOn="{StaticResource Small}">  <!-- secondary detail under a line -->
     <Setter Property="FontSize" Value="10" />
   </Style>
   <Style x:Key="Micro" TargetType="TextBlock" BasedOn="{StaticResource BaseText}">   <!-- a tile's one-word blurb -->
     <Setter Property="FontFamily" Value="{StaticResource Mono}" />
-    <Setter Property="FontSize" Value="9" />
+    <Setter Property="FontSize" Value="10" />
     <Setter Property="Foreground" Value="{ThemeResource MutedBrush}" />
     <Setter Property="TextWrapping" Value="NoWrap" />
   </Style>
