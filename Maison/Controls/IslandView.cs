@@ -76,6 +76,10 @@ public sealed partial class IslandView : Grid
     /// <summary>Where a focused part settles, as a fraction of the height (above a sheet that covers the rest).</summary>
     public double FocusY { get => (double)GetValue(FocusYProperty); set => SetValue(FocusYProperty, value); }
 
+    public static readonly DependencyProperty GroundBottomProperty = DependencyProperty.Register(nameof(GroundBottom), typeof(double), typeof(IslandView), new PropertyMetadata(0.0));
+    /// <summary>Where the island's shadow ends, from the top of this view: the line a label under the island sits on. 0 until the first render.</summary>
+    public double GroundBottom { get => (double)GetValue(GroundBottomProperty); private set => SetValue(GroundBottomProperty, value); }
+
     public static readonly DependencyProperty IsTurnedProperty = DependencyProperty.Register(nameof(IsTurned), typeof(bool), typeof(IslandView), new PropertyMetadata(false));
     /// <summary>True once the island has been turned away from the default view (for a "Reset view" affordance).</summary>
     public bool IsTurned { get => (bool)GetValue(IsTurnedProperty); private set => SetValue(IsTurnedProperty, value); }
@@ -329,6 +333,9 @@ public sealed partial class IslandView : Grid
 
         // placement: when the space or the house changes, ease from where the island was shown to where it now fits
         var tgt = ((float)rr.Shadow.Cx, (float)rr.Shadow.Cy, (float)Math.Max(1, rr.Shadow.Rx));
+        // set after the frame, not during it: a property change mid-render would re-enter layout
+        var ground = Math.Round(rr.Shadow.Cy + rr.Shadow.Ry);
+        if (!Thumb && ground != GroundBottom) DispatcherQueue.TryEnqueue(() => GroundBottom = ground);
         var pk = (area.Width, area.Height, (HomeParams?)null, Thumb, Extras.None);   // space changes only: a new house cross-fades instead
         if (_plShown != null && pk != _plKey && !Thumb && !Still) { _plFrom = _plShown; _plT0 = Now; Animate(); }
         _plKey = pk;

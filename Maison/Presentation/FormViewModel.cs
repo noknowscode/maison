@@ -32,7 +32,9 @@ public sealed partial class FormViewModel : ObservableObject
     [ObservableProperty] public partial string Kwh { get; set; } = "";
     [ObservableProperty] public partial DateTimeOffset? Due { get; set; }
     [ObservableProperty] public partial bool Autopay { get; set; }
-    [ObservableProperty] public partial string Error { get; set; } = "";
+    // each error shows beside the field it is about; a form has at most one number field, amount or kWh
+    [ObservableProperty] public partial string NameError { get; set; } = "";
+    [ObservableProperty] public partial string ValueError { get; set; } = "";
     [ObservableProperty] public partial string Note { get; set; } = "";
     [ObservableProperty] public partial bool DeleteArmed { get; set; }
     [ObservableProperty] public partial string NewStep { get; set; } = "";
@@ -87,8 +89,8 @@ public sealed partial class FormViewModel : ObservableObject
     [RelayCommand]
     void Save()
     {
-        if (HasName && string.IsNullOrWhiteSpace(Name)) { Error = "Give it a name."; return; }
-        Error = _save(this) ?? "";
+        NameError = HasName && string.IsNullOrWhiteSpace(Name) ? "Give it a name." : "";
+        ValueError = NameError.Length > 0 ? "" : _save(this) ?? "";
     }
     [RelayCommand] void Cancel() => _cancel();
     [RelayCommand]

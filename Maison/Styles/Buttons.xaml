@@ -292,13 +292,22 @@
     <Setter Property="UseSystemFocusVisuals" Value="False" />
   </Style>
   <!-- small outlined pill for view controls over the island (Reset view) -->
-  <!-- a 32 pt pill inside a 48 pt tap; -8 keeps its 32 pt row -->
+  <!-- a 30 pt pill inside a 48 pt tap, the same shape as the DRAG TO TURN label it replaces; -9 keeps its 30 pt row -->
   <Style x:Key="PillButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
     <Setter Property="Template" Value="{StaticResource PadButtonTemplate}" />
     <Setter Property="MinHeight" Value="48" />
-    <Setter Property="Margin" Value="0,-8" />
-    <Setter Property="Padding" Value="12,9" />
+    <Setter Property="Margin" Value="0,-9" />
+    <Setter Property="Padding" Value="12,8" />
     <Setter Property="FontSize" Value="10" />
+    <Setter Property="CornerRadius" Value="{StaticResource PillRadius}" />
+  </Style>
+
+  <!-- text fields: the same 44 pt height and 12 pt corners as the chips and buttons they stack with.
+       The text box top-aligns its line, so the padding moves the line down to the optical centre (measured within 1 pt). -->
+  <Style x:Key="Field" TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Padding" Value="10,10,6,4" />
+    <Setter Property="CornerRadius" Value="{StaticResource ButtonRadius}" />
   </Style>
   <!-- the counts toggle beside a sheet's bar (Auto · 20%) -->
   <!-- a 38 pt pill inside a 48 pt tap; -5 keeps its 38 pt row -->
