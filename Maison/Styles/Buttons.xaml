@@ -1,4 +1,5 @@
-<!-- One quiet button template for every variant: a border and its content. Pressed dims at once; the 0.98 dip and the
+<!-- One quiet button template for every variant (ink, ghost, icon, name): a border and its content, with the theme's chrome
+     left out so the variants differ only by brush and padding. Pressed dims at once; the 0.98 dip and the
      spring back are Tactile's (Controls/Tactile.cs), set in the styles below, so they animate and can be interrupted. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -96,7 +97,9 @@
     <Setter Property="Padding" Value="0,0,0,1" />
   </Style>
 
-  <!-- options: a chip that is filled with ink when chosen (text content only; swatches use SwatchChip) -->
+  <!-- options: a chip that is filled with ink when chosen (text content only; swatches use SwatchChip). A template, because
+       Simple's ToggleButton keys can't give a serif label that trims, or the ink fill with its on-ink label, without
+       its own hover and focus chrome. -->
   <ControlTemplate x:Key="ChipTemplate" TargetType="ToggleButton">
     <Grid x:Name="Root" Background="Transparent" RenderTransformOrigin="0.5,0.5">
       <Grid.RenderTransform>
@@ -158,6 +161,8 @@
     </Grid>
   </ControlTemplate>
 
+  <!-- a colour choice: its content is a swatch and a name, and choosing it rings the chip rather than filling it, which no
+       lightweight key expresses -->
   <ControlTemplate x:Key="SwatchChipTemplate" TargetType="ToggleButton">
     <Grid x:Name="Root" Background="Transparent" RenderTransformOrigin="0.5,0.5">
       <Grid.RenderTransform>
@@ -231,5 +236,28 @@
   </Style>
   <Style x:Key="SwatchChip" TargetType="ToggleButton" BasedOn="{StaticResource Chip}">
     <Setter Property="Template" Value="{StaticResource SwatchChipTemplate}" />
+  </Style>
+  <!-- small outlined pill for view controls over the island (Reset view) -->
+  <Style x:Key="PillButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="12,6" />
+    <Setter Property="FontSize" Value="10" />
+  </Style>
+  <!-- the counts toggle beside a sheet's bar (Auto · 20%) -->
+  <Style x:Key="CountsButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="Padding" Value="14,6" />
+    <Setter Property="CornerRadius" Value="19" />
+    <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style x:Key="StepperButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+    <Setter Property="Width" Value="56" />
+    <Setter Property="FontSize" Value="18" />
+  </Style>
+  <!-- denser chip for forms inside a sheet -->
+  <Style x:Key="DenseChip" TargetType="ToggleButton" BasedOn="{StaticResource Chip}">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Padding" Value="6,9" />
   </Style>
 </ResourceDictionary>

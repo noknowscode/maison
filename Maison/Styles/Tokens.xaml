@@ -72,4 +72,8 @@
   <Thickness x:Key="PageInset">20,0,20,0</Thickness>
   <Thickness x:Key="IconRowInset">6,0,6,0</Thickness>
   <Thickness x:Key="CardInset">16,14,16,14</Thickness>
+  <!-- glyph sizes: bar icons (headers), the close mark, inline marks (dismiss, remove, check) -->
+  <x:Double x:Key="IconBar">16</x:Double>
+  <x:Double x:Key="IconClose">14</x:Double>
+  <x:Double x:Key="IconInline">12</x:Double>
 </ResourceDictionary>

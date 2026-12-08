@@ -46,16 +46,22 @@ public static class Ui
     public static Visibility Vis(bool on) => on ? Visibility.Visible : Visibility.Collapsed;
     public static Visibility Not(bool on) => on ? Visibility.Collapsed : Visibility.Visible;
     public static Visibility Has(string? s) => string.IsNullOrEmpty(s) ? Visibility.Collapsed : Visibility.Visible;
-    public static Visibility Any(int n) => n > 0 ? Visibility.Visible : Visibility.Collapsed;
-    public static double Dim(bool on) => on ? 1 : 0.38;
     public static double DotOn(int step, int i) => i <= step ? 1 : 0.22;
     public static string Up(string s) => s.ToUpperInvariant();
-    public static Visibility Is(string a, string b) => a == b ? Visibility.Visible : Visibility.Collapsed;
     public static Visibility Pos(double v) => v > 0 ? Visibility.Visible : Visibility.Collapsed;
     public static bool Neg(bool v) => !v;
-    public static Visibility Hint(bool building, bool turned) => building && !turned ? Visibility.Visible : Visibility.Collapsed;
-    public static Brush Hex(string hex) { var c = SkiaSharp.SKColor.Parse(hex); return new SolidColorBrush(Windows.UI.Color.FromArgb(c.Alpha, c.Red, c.Green, c.Blue)); }
     public static Brush FromSk(SkiaSharp.SKColor c) => new SolidColorBrush(Windows.UI.Color.FromArgb(c.Alpha, c.Red, c.Green, c.Blue));
+
+    /// <summary>A domain's wash (WashCareBrush, ...) for the given light, read from the theme dictionaries in the
+    /// app's merged resources: the sheet's metric card is one card whose fill follows the domain.</summary>
+    public static Brush? Wash(string domain, bool night) => Find(Application.Current.Resources, night ? "Dark" : "Light", $"Wash{domain}Brush") as Brush;
+
+    static object? Find(ResourceDictionary d, string theme, string key)
+    {
+        if (d.ThemeDictionaries.TryGetValue(theme, out var t) && t is ResourceDictionary td && td.TryGetValue(key, out var v)) return v;
+        foreach (var m in d.MergedDictionaries) if (Find(m, theme, key) is { } found) return found;
+        return null;
+    }
 }
 
 /// <summary>bool to Visibility, for bindings to another element's property.</summary>

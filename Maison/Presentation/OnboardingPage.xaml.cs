@@ -29,11 +29,13 @@ public sealed partial class OnboardingPage : Page
     }
 
     // a pool sits behind the house, so switching it on swings the island round to show it
+    // xaml-lint: allow codebehind - view-only camera move on the island
     void OnPool(object? sender, EventArgs e) => Island.Face(215, 34);
 
     // view-only motion: a new step's title and options slide in the way you're going; a new kind of screen rises in
     static readonly string[] Building = { "type", "shape", "finish", "yard", "living", "name" };
     string? _shown;
+    // xaml-lint: allow codebehind - view-only motion: step titles and panels slide the way you're going
     void OnVm(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         var step = ViewModel?.Step; if (step == null || step == _shown) return;

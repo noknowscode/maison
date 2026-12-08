@@ -23,6 +23,7 @@ public sealed partial class HomePage : Page
     }
 
     bool _listening;
+    // xaml-lint: allow codebehind - view-only motion: the sheet, bar, toast and next card are choreographed from VM changes
     void OnVm(object? sender, System.ComponentModel.PropertyChangedEventArgs e) { Listen(ViewModel?.IsFocused == true); Sync(); }
 
     // the confirmation floats at the foot of the page: while it shows, the next card steps up out of its way and the
@@ -46,6 +47,7 @@ public sealed partial class HomePage : Page
             // measured from the foot of the page (the Next block is the last row), so a layout change above can't skew it
             ToastBox.Measure(new Windows.Foundation.Size(Math.Max(0, Root.ActualWidth - 40), double.PositiveInfinity));
             var toastRise = 16 + Math.Max(52, ToastBox.DesiredSize.Height) + 8;
+            // xaml-lint: allow codebehind - reads visibility to measure the room the toast needs; sets nothing
             var card = NextCard.Visibility == Visibility.Visible ? NextCard : null;
             var cardBottom = card == null ? 0 : card.TransformToVisual(NextBlock).TransformPoint(new Windows.Foundation.Point(0, card.ActualHeight)).Y
                 - (card.RenderTransform is Microsoft.UI.Xaml.Media.CompositeTransform ct ? ct.TranslateY : 0);
@@ -67,6 +69,7 @@ public sealed partial class HomePage : Page
         if (vm.IsFocused != _sheetOpen)
         {
             _sheetOpen = vm.IsFocused;
+            // xaml-lint: allow overlay - the sheet shares the page with the bar and the zoomed island (one continuous scene), and it must stay visible through its exit; IsFocused drives it
             if (_sheetOpen) { Motion.Flip(BarBlock, Root); Sheet.Visibility = Visibility.Visible; Motion.Enter(Sheet, 0, 72); }
             else
             {
@@ -89,14 +92,14 @@ public sealed partial class HomePage : Page
             if (t.Length > 0)
             {
                 ToastText.Text = t;
+                // xaml-lint: allow codebehind - the toast stays visible through its exit animation, so motion owns its visibility
                 if (was.Length == 0) { ToastBox.Visibility = Visibility.Visible; Motion.Enter(ToastBox, 0, 18, Motion.Normal); }
             }
             else Motion.Exit(ToastBox, 0, 12, Motion.Fast, () => (ViewModel?.Toast ?? "").Length > 0);
         }
-        // Undo and the check follow CanUndo, which the view model sets just after the text: read them on every change
+        // each confirmation springs its check, a new one included, so a second tick is acknowledged too (CanUndo
+        // arrives just after the text, so this runs on every change)
         var undo = t.Length > 0 && vm.CanUndo;
-        UndoButton.Visibility = ToastCheck.Visibility = undo ? Visibility.Visible : Visibility.Collapsed;
-        // each confirmation springs its check, a new one included, so a second tick is acknowledged too
         if (undo && !_checked) { _checked = true; Motion.Pop(ToastCheck, 0.4, 520); }
         MakeRoom(t.Length > 0 && !vm.IsFocused);
         var n = vm.HasNext ? vm.NextName : "";
@@ -115,6 +118,7 @@ public sealed partial class HomePage : Page
         var nav = SystemNavigationManager.GetForCurrentView();
         if (on) nav.BackRequested += OnBack; else nav.BackRequested -= OnBack;
     }
+    // xaml-lint: allow codebehind - the system back gesture closes the sheet; there is no XAML hook for BackRequested
     void OnBack(object? sender, BackRequestedEventArgs e)
     {
         if (ViewModel?.IsFocused != true) return;

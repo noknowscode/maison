@@ -42,15 +42,15 @@ public static class Motion
 
 #if DEBUG
     static readonly bool ForceReduced = Environment.GetEnvironmentVariable("MAISON_REDUCED_MOTION") == "1";
-#else
-    const bool ForceReduced = false;
 #endif
     /// <summary>False when the system asks for reduced motion (or, in Debug, MAISON_REDUCED_MOTION=1).</summary>
     public static bool On
     {
         get
         {
+#if DEBUG
             if (ForceReduced) return false;
+#endif
             try { return new Windows.UI.ViewManagement.UISettings().AnimationsEnabled; } catch (Exception) { return true; }
         }
     }

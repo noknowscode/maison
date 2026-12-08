@@ -61,8 +61,65 @@
   <Style x:Key="DataLarge" TargetType="TextBlock" BasedOn="{StaticResource Data}">
     <Setter Property="FontSize" Value="30" />
   </Style>
+  <!-- roles the pages need beyond the base ramp: one style per role, used wherever that role appears -->
+  <Style x:Key="SheetTitle" TargetType="TextBlock" BasedOn="{StaticResource Display}">
+    <Setter Property="FontSize" Value="40" />
+  </Style>
+  <Style x:Key="CardTitle" TargetType="TextBlock" BasedOn="{StaticResource Body}">   <!-- the Next card's item -->
+    <Setter Property="FontSize" Value="22" />
+  </Style>
+  <Style x:Key="RowTitle" TargetType="TextBlock" BasedOn="{StaticResource Body}">    <!-- a row's name in a domain sheet -->
+    <Setter Property="FontSize" Value="19" />
+  </Style>
+  <Style x:Key="BodySmall" TargetType="TextBlock" BasedOn="{StaticResource Body}">   <!-- reveal lines -->
+    <Setter Property="FontSize" Value="17" />
+  </Style>
+  <Style x:Key="TileLabel" TargetType="TextBlock" BasedOn="{StaticResource BaseText}">
+    <Setter Property="FontFamily" Value="{StaticResource Serif}" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="TextWrapping" Value="NoWrap" />
+  </Style>
+  <Style x:Key="SayNote" TargetType="TextBlock" BasedOn="{StaticResource Say}">      <!-- a quieter aside under a form -->
+    <Setter Property="FontSize" Value="15" />
+  </Style>
+  <Style x:Key="KickerSmall" TargetType="TextBlock" BasedOn="{StaticResource Kicker}"> <!-- pills and badges -->
+    <Setter Property="FontSize" Value="9" />
+  </Style>
+  <Style x:Key="SmallFine" TargetType="TextBlock" BasedOn="{StaticResource Small}">  <!-- secondary detail under a line -->
+    <Setter Property="FontSize" Value="10" />
+  </Style>
+  <Style x:Key="Micro" TargetType="TextBlock" BasedOn="{StaticResource BaseText}">   <!-- a tile's one-word blurb -->
+    <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+    <Setter Property="FontSize" Value="9" />
+    <Setter Property="Foreground" Value="{ThemeResource MutedBrush}" />
+    <Setter Property="TextWrapping" Value="NoWrap" />
+  </Style>
+  <!-- a label inside a control: no foreground, so it takes the control's (ink, or on-ink when selected) -->
+  <Style x:Key="Fine" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+    <Setter Property="FontSize" Value="10" />
+  </Style>
+  <Style x:Key="Caption" TargetType="TextBlock" BasedOn="{StaticResource Small}">    <!-- the confirmation line -->
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style x:Key="CaptionStrong" TargetType="TextBlock" BasedOn="{StaticResource BaseText}">
+    <Setter Property="FontFamily" Value="{StaticResource MonoMedium}" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style x:Key="DataMedium" TargetType="TextBlock" BasedOn="{StaticResource Data}">  <!-- the Home score -->
+    <Setter Property="FontSize" Value="16" />
+  </Style>
+  <Style x:Key="DataLead" TargetType="TextBlock" BasedOn="{StaticResource Data}">    <!-- a score beside a sheet title -->
+    <Setter Property="FontSize" Value="18" />
+  </Style>
+
+  <!-- input text sizes, as tokens: the TextBox keeps the theme's own style -->
+  <x:Double x:Key="FieldTextLarge">22</x:Double>
+  <x:Double x:Key="FieldText">18</x:Double>
+  <x:Double x:Key="FieldTextSmall">16</x:Double>
+
   <!-- form field headers read like kickers; 8 to the field (SpaceRelated) -->
   <DataTemplate x:Key="FieldHeader">
-    <TextBlock Text="{Binding}" FontFamily="{StaticResource Mono}" FontSize="10" CharacterSpacing="100" Foreground="{ThemeResource MutedBrush}" Margin="0,0,0,8" />
+    <TextBlock Text="{Binding}" Style="{StaticResource Kicker}" Margin="0,0,0,8" />
   </DataTemplate>
 </ResourceDictionary>

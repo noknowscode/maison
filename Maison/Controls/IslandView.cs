@@ -234,13 +234,13 @@ public sealed partial class IslandView : Grid
                     if (outA > 0)
                     {
                         using var a = new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(255 * outA)) };
-                        canvas.DrawImage(_ghost, r, a);
+                        canvas.DrawImage(_ghost, r, Sampling, a);
                     }
                     if (inA > 0)
                     {
                         using var b = new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(255 * inA)) };
                         canvas.Save(); canvas.Translate(0, (float)(10 * (1 - inA)));
-                        canvas.DrawImage(_fresh, r, b); canvas.Restore();
+                        canvas.DrawImage(_fresh, r, Sampling, b); canvas.Restore();
                     }
                 }
                 else
@@ -250,14 +250,14 @@ public sealed partial class IslandView : Grid
                     using var a = new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(255 * (1 - e))) };
                     using var b = new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(255 * e)), BlendMode = SKBlendMode.Plus };
                     canvas.SaveLayer(r, null);
-                    canvas.DrawImage(_ghost, r, a); canvas.DrawImage(_fresh, r, b);
+                    canvas.DrawImage(_ghost, r, Sampling, a); canvas.DrawImage(_fresh, r, Sampling, b);
                     canvas.Restore();
                 }
                 return;
             }
             DropFade();
             var ck = (area.Width, area.Height, canvas.TotalMatrix.ScaleX);
-            if (!_dirty && _cache != null && _cacheKey == ck) { canvas.DrawImage(_cache, new SKRect(0, 0, (float)area.Width, (float)area.Height)); return; }
+            if (!_dirty && _cache != null && _cacheKey == ck) { canvas.DrawImage(_cache, new SKRect(0, 0, (float)area.Width, (float)area.Height), Sampling); return; }
             _dirty = false;
 
             // record the frame, so the next scene change can cross-fade from it
@@ -270,13 +270,13 @@ public sealed partial class IslandView : Grid
                 var k = canvas.TotalMatrix.ScaleX;
                 _ghost = Raster(_lastPic, area, k); _fresh = Raster(pic, area, k);
                 _swapP = 0; _swapLast = Now; _through = _newKind; Animate();
-                canvas.DrawImage(_ghost, new SKRect(0, 0, (float)area.Width, (float)area.Height));
+                canvas.DrawImage(_ghost, new SKRect(0, 0, (float)area.Width, (float)area.Height), Sampling);
             }
             else if (_timer?.IsRunning == true) canvas.DrawPicture(pic);   // moving: the next frame differs anyway
             else
             {
                 _cache?.Dispose(); _cache = Raster(pic, area, ck.Item3); _cacheKey = ck;
-                canvas.DrawImage(_cache, new SKRect(0, 0, (float)area.Width, (float)area.Height));
+                canvas.DrawImage(_cache, new SKRect(0, 0, (float)area.Width, (float)area.Height), Sampling);
             }
             _lastPic?.Dispose(); _lastPic = pic;
         }
@@ -284,6 +284,9 @@ public sealed partial class IslandView : Grid
     }
 
     /// <summary>Rasterizes a recorded frame at device resolution, once per cross-fade.</summary>
+    // cached frames are drawn back at the size they were rasterized at, so plain linear sampling is enough
+    static readonly SKSamplingOptions Sampling = new(SKFilterMode.Linear, SKMipmapMode.None);
+
     static SKImage Raster(SKPicture pic, Size area, float k)
     {
         if (k <= 0) k = 1;
