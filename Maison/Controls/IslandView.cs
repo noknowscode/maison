@@ -33,7 +33,7 @@ public sealed partial class IslandView : Grid
         PointerPressed += OnDown; PointerMoved += OnMove; PointerReleased += OnUp; PointerCanceled += OnUp; PointerCaptureLost += OnUp;
         Unloaded += (_, _) => _timer?.Stop();
         KeyDown += OnKey;
-        _ = LoadTypefaceAsync();
+        _ = LoadTypefaceAsync().ContinueWith(_ => DispatcherQueue.TryEnqueue(() => Invalidate()));
         ResetCommand = new RelayCommand(ResetView);
     }
 
@@ -92,7 +92,13 @@ public sealed partial class IslandView : Grid
     DispatcherQueueTimer? _timer; DateTime _last = Motion.Now;
     Point? _down; double _dAz, _dEl; bool _moved;
     readonly List<(Beacon B, SKPoint P)> _hits = new();
-    static SKTypeface? _mono;
+    static SKTypeface? _mono, _symbols;
+    static SKFont? _glyphFont;
+    /// <summary>Each domain's glyph in the icon font: bolt, envelope, columns, wrench, brush.</summary>
+    static string GlyphOf(Domain d) => d switch
+    {
+        Domain.Power => "\uE945", Domain.Bills => "\uE715", Domain.Taxes => "\uE825", Domain.Care => "\uE90F", _ => "\uE771",
+    };
 
     static bool Still => !Motion.On;
 
@@ -204,14 +210,21 @@ public sealed partial class IslandView : Grid
 
     static async Task LoadTypefaceAsync()
     {
-        if (_mono != null) return;
+        _mono ??= await Typeface("ms-appx:///Assets/Fonts/MartianMono_Regular.ttf") ?? SKTypeface.Default; // the pin label falls back to the system face
+        // the app's icon font (the one FontIcon uses), so each light carries its domain's glyph from the same set as the
+        // header icons; without it the lights keep their plain dot
+        _symbols ??= await Typeface("ms-appx:///Uno.Fonts.Fluent/Fonts/uno-fluentui-assets.ttf");
+    }
+
+    static async Task<SKTypeface?> Typeface(string uri)
+    {
         try
         {
-            var f = await StorageFile.GetFileFromApplicationUriAsync(new Uri("ms-appx:///Assets/Fonts/MartianMono_Regular.ttf"));
+            var f = await StorageFile.GetFileFromApplicationUriAsync(new Uri(uri));
             using var s = await f.OpenStreamForReadAsync(); using var ms = new MemoryStream(); await s.CopyToAsync(ms); ms.Position = 0;
-            _mono = SKTypeface.FromStream(ms);
+            return SKTypeface.FromStream(ms);
         }
-        catch (Exception) { _mono = SKTypeface.Default; } // the pin label falls back to the system face
+        catch (Exception) { return null; }
     }
 
     // ---------- drawing ----------
@@ -448,7 +461,7 @@ public sealed partial class IslandView : Grid
         var e = Motion.Smooth(age);
         using var ring = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = (float)(2.4 - 1.4 * e),
             Color = Palette.Ink(night).WithAlpha((byte)(170 * Math.Pow(1 - age, 1.6))) };
-        canvas.DrawCircle(q, (float)(11 + 26 * e), ring);
+        canvas.DrawCircle(q, (float)(Disc + 1.5 + 26 * e), ring);
         using var glow = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Fill, Color = Palette.Glow(d, night).WithAlpha((byte)(120 * (1 - e))) };
         canvas.DrawCircle(q, (float)(13 + 12 * e), glow);
     }
@@ -457,14 +470,19 @@ public sealed partial class IslandView : Grid
     {
         var a = (byte)(dim ? 110 : 255);
         using var ring = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Fill, Color = Palette.Glow(d, night).WithAlpha((byte)(focused ? 210 : dim ? 60 : 150)) };
-        canvas.DrawCircle(q, focused ? 15 : 13, ring);
+        canvas.DrawCircle(q, focused ? 16.5f : 14.5f, ring);
         using var disc = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Fill, Color = Palette.Card(night).WithAlpha(a) };
-        canvas.DrawCircle(q, 9.5f, disc);
+        canvas.DrawCircle(q, Disc, disc);
         using var edge = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 1.1f, Color = Palette.Ink(night).WithAlpha((byte)(dim ? 90 : 230)) };
-        canvas.DrawCircle(q, 9.5f, edge);
-        using var dot = new SKPaint { IsAntialias = true, Color = Palette.Ink(night).WithAlpha(a) };
-        canvas.DrawCircle(q, 2.7f, dot);
+        canvas.DrawCircle(q, Disc, edge);
+        using var ink = new SKPaint { IsAntialias = true, Color = Palette.Ink(night).WithAlpha(a) };
+        if (_symbols == null) { canvas.DrawCircle(q, 2.7f, ink); return; }
+        // the glyph is centred on its ink, not its advance box, so every shape sits in the middle of the disc
+        _glyphFont ??= new SKFont(_symbols, 12f) { Subpixel = true };
+        var g = GlyphOf(d); _glyphFont.MeasureText(g, out var box);
+        canvas.DrawText(g, q.X - box.MidX, q.Y - box.MidY, SKTextAlign.Left, _glyphFont, ink);
     }
+    const float Disc = 11f;
 
     static void DrawPin(SKCanvas canvas, SKPoint q, bool night)
     {
