@@ -20,7 +20,8 @@ public sealed partial class BarView : Grid
         Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
         _surface.Draw = Render;
         Children.Add(_surface);
-        PointerReleased += OnTap;
+        SizeChanged += (_, _) => Place();
+        KeyDown += OnKey;
     }
 
     public static readonly DependencyProperty SegmentsProperty = DependencyProperty.Register(nameof(Segments), typeof(IReadOnlyList<SegView>), typeof(BarView), new PropertyMetadata(null, (d, e) => ((BarView)d).OnSegments(e.OldValue as IReadOnlyList<SegView>)));
@@ -37,10 +38,64 @@ public sealed partial class BarView : Grid
     /// <summary>When set, other segments are dimmed.</summary>
     public string FocusKey { get => (string)GetValue(FocusKeyProperty); set => SetValue(FocusKeyProperty, value); }
 
-    public static readonly DependencyProperty SegmentCommandProperty = DependencyProperty.Register(nameof(SegmentCommand), typeof(ICommand), typeof(BarView), new PropertyMetadata(null));
+    public static readonly DependencyProperty SegmentCommandProperty = DependencyProperty.Register(nameof(SegmentCommand), typeof(ICommand), typeof(BarView), new PropertyMetadata(null, (d, _) => ((BarView)d).Sync()));
     public ICommand? SegmentCommand { get => (ICommand?)GetValue(SegmentCommandProperty); set => SetValue(SegmentCommandProperty, value); }
 
-    readonly List<(string Key, float X0, float X1)> _hits = new();
+    public static readonly DependencyProperty SegmentStyleProperty = DependencyProperty.Register(nameof(SegmentStyle), typeof(Style), typeof(BarView), new PropertyMetadata(null, (d, _) => ((BarView)d).Sync()));
+    /// <summary>The style of the button laid over each segment when the bar is tappable.</summary>
+    public Style? SegmentStyle { get => (Style?)GetValue(SegmentStyleProperty); set => SetValue(SegmentStyleProperty, value); }
+
+    // A tappable bar lays a real button over each segment, so keyboard, focus and screen readers reach the segments the
+    // way a finger does. They are reused by position: a score change keeps the focused one focused.
+    readonly List<Button> _buttons = new();
+
+    void Sync()
+    {
+        var segs = SegmentCommand == null ? null : Segments;
+        var n = segs?.Count ?? 0;
+        while (_buttons.Count > n) { Children.Remove(_buttons[^1]); _buttons.RemoveAt(_buttons.Count - 1); }
+        while (_buttons.Count < n)
+        {
+            var b = new Button { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Stretch, Style = SegmentStyle };
+            _buttons.Add(b); Children.Add(b);
+        }
+        for (int i = 0; i < n; i++)
+        {
+            var s = segs![i]; var b = _buttons[i];
+            b.Style = SegmentStyle; b.Command = SegmentCommand; b.CommandParameter = s.Key;
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(b, s.Aria ?? s.Label);
+        }
+        Place();
+    }
+
+    void Place()
+    {
+        var segs = Segments; if (segs == null || _buttons.Count != segs.Count) return;
+        var widths = Widths(segs, (float)ActualWidth); var x = 0f;
+        for (int i = 0; i < _buttons.Count; i++) { _buttons[i].Margin = new Thickness(x, 0, 0, 0); _buttons[i].Width = widths[i]; x += widths[i] + Gap; }
+    }
+
+    // Left and Right step between segments, like the stops of a toolbar
+    void OnKey(object sender, KeyRoutedEventArgs e)
+    {
+        var at = _buttons.FindIndex(b => b.FocusState != FocusState.Unfocused);
+        if (at < 0) return;
+        var to = e.Key switch { Windows.System.VirtualKey.Left => at - 1, Windows.System.VirtualKey.Right => at + 1, _ => at };
+        if (to == at || to < 0 || to >= _buttons.Count) return;
+        _buttons[to].Focus(FocusState.Keyboard); e.Handled = true;
+    }
+
+    const float Gap = 6;
+    /// <summary>Each segment as wide as its share, but never too narrow to see and tap.</summary>
+    static List<float> Widths(IReadOnlyList<SegView> segs, float width)
+    {
+        var total = segs.Sum(s => s.Share); if (total <= 0) total = 1;
+        var avail = Math.Max(0, width - Gap * (segs.Count - 1));
+        var minW = Math.Min(28f, avail / Math.Max(1, segs.Count));
+        var widths = segs.Select(s => Math.Max(minW, (float)(s.Share / total) * avail)).ToList();
+        var sum = widths.Sum(); var scale = sum > 0 ? avail / sum : 0;
+        return widths.Select(w => w * scale).ToList();
+    }
 
     // what each segment shows while it moves: its score tweens to the new one (Motion.Count), its dimming to the new
     // focus (Motion.Fast). Both start from what is drawn now, so a second change mid-way carries on from there.
@@ -52,6 +107,7 @@ public sealed partial class BarView : Grid
 
     void OnSegments(IReadOnlyList<SegView>? old)
     {
+        Sync();
         var segs = Segments;
         // only the same segments animate (the Home bar after a change); a different set (another domain) just appears
         var same = old != null && segs != null && old.Count == segs.Count && old.Select(o => o.Key).SequenceEqual(segs.Select(n => n.Key));
@@ -74,13 +130,6 @@ public sealed partial class BarView : Grid
         Motion.Tween(_dimTween, Motion.Normal, Motion.Smooth, k => { _kd = k; Invalidate(); });
     }
 
-    void OnTap(object sender, PointerRoutedEventArgs e)
-    {
-        var x = (float)e.GetCurrentPoint(this).Position.X;
-        var hit = _hits.FirstOrDefault(h => x >= h.X0 - 3 && x <= h.X1 + 3);
-        if (hit.Key != null && SegmentCommand?.CanExecute(hit.Key) == true) SegmentCommand.Execute(hit.Key);
-    }
-
     void Render(SKCanvas canvas, Size area)
     {
         // a drawing failure must not take the whole frame down: log it and leave this element blank
@@ -91,16 +140,10 @@ public sealed partial class BarView : Grid
 
     void Draw(SKCanvas canvas, Size area)
     {
-        _hits.Clear();
         var segs = Segments; if (segs == null || segs.Count == 0 || area.Width < 10) return;
-        const float gap = 6, h = 8, r = 4;
+        const float h = 8, r = 4;
         var y = (float)(area.Height - h) / 2;
-        var total = segs.Sum(s => s.Share); if (total <= 0) total = 1;
-        var avail = (float)area.Width - gap * (segs.Count - 1);
-        // every segment stays wide enough to see and tap
-        var minW = Math.Min(28f, avail / segs.Count);
-        var widths = segs.Select(s => Math.Max(minW, (float)(s.Share / total) * avail)).ToList();
-        var scale = avail / widths.Sum(); widths = widths.Select(w => w * scale).ToList();
+        var widths = Widths(segs, (float)area.Width);
         var ink = Palette.Ink(Night); var x = 0f;
         using var track = new SKPaint { IsAntialias = true };
         using var fill = new SKPaint { IsAntialias = true };
@@ -111,13 +154,12 @@ public sealed partial class BarView : Grid
             var washed = Wash && Enum.TryParse<Domain>(s.Key, out var d);
             track.Color = washed ? Palette.Glow(Enum.Parse<Domain>(s.Key), Night).WithAlpha(Mix(110, 50, dim)) : ink.WithAlpha(22);
             canvas.DrawRoundRect(new SKRect(x, y, x + w, y + h), r, r, track);
-            if (s.Empty) { _hits.Add((s.Key, x, x + w)); x += w + gap; continue; }
+            if (s.Empty) { x += w + Gap; continue; }
             var score = ScoreOf(s.Key, s.Score);
             fill.Color = ink.WithAlpha(Mix(Wash ? 235 : 150 + score / 100 * 85, 70, dim));
             var fw = Math.Max(h, w * (float)Math.Clamp(score / 100, 0, 1));
             canvas.DrawRoundRect(new SKRect(x, y, x + fw, y + h), r, r, fill);
-            _hits.Add((s.Key, x, x + w));
-            x += w + gap;
+            x += w + Gap;
         }
     }
 }

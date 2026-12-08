@@ -237,6 +237,13 @@
   <Style x:Key="SwatchChip" TargetType="ToggleButton" BasedOn="{StaticResource Chip}">
     <Setter Property="Template" Value="{StaticResource SwatchChipTemplate}" />
   </Style>
+  <!-- the invisible button over a bar segment: it takes the tap, keyboard focus and the screen reader's name, and draws
+       nothing but the focus ring, which hugs the 22 pt bar row inside a 48 pt hit band -->
+  <Style x:Key="SegmentButton" TargetType="Button" BasedOn="{StaticResource QuietButton}">
+    <Setter Property="c:Tactile.Press" Value="False" />
+    <Setter Property="CornerRadius" Value="11" />
+    <Setter Property="FocusVisualMargin" Value="-3,10,-3,10" />
+  </Style>
   <!-- small outlined pill for view controls over the island (Reset view) -->
   <Style x:Key="PillButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
     <Setter Property="MinHeight" Value="32" />

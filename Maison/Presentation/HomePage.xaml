@@ -76,7 +76,8 @@
           <!-- the score counts to a new value (Counter), so a change you made reads as movement -->
           <TextBlock c:Counter.Value="{x:Bind ViewModel.ScoreText, Mode=OneWay}" Style="{StaticResource DataMedium}" HorizontalAlignment="Right" />
         </Grid>
-        <c:BarView Height="22" Segments="{x:Bind ViewModel.HomeSegs, Mode=OneWay}" FocusKey="{x:Bind ViewModel.FocusKey, Mode=OneWay}"
+        <!-- 48 pt tall for the finger, 22 pt in the layout: the bar is drawn centred, so the row looks as it did -->
+        <c:BarView Height="48" Margin="0,-13,0,-13" SegmentStyle="{StaticResource SegmentButton}" Segments="{x:Bind ViewModel.HomeSegs, Mode=OneWay}" FocusKey="{x:Bind ViewModel.FocusKey, Mode=OneWay}"
                    Night="{x:Bind ViewModel.IsNight, Mode=OneWay}" SegmentCommand="{x:Bind ViewModel.FocusCommand}" />
         <TextBlock Text="{x:Bind ViewModel.CapNote, Mode=OneWay}" Style="{StaticResource Small}" Visibility="{x:Bind m:Ui.Has(ViewModel.CapNote), Mode=OneWay}" />
         </StackPanel>
@@ -150,6 +151,10 @@
                 </StackPanel>
               </StackPanel>
               <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,4" Command="{x:Bind ViewModel.CloseCommand}" AutomationProperties.Name="Close">
+                <!-- Escape does what system Back does: closes the form, then the sheet -->
+                <Button.KeyboardAccelerators>
+                  <KeyboardAccelerator Key="Escape" />
+                </Button.KeyboardAccelerators>
                 <FontIcon Glyph="&#xE711;" FontSize="{StaticResource IconClose}" />
               </Button>
             </Grid>

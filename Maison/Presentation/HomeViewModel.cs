@@ -71,7 +71,8 @@ public sealed partial class HomeViewModel : ObservableObject
     // ---------- Home bar ----------
     /// <summary>One segment per measured domain, plus an empty one for a shown domain with nothing to measure yet (a new home's Projects).</summary>
     public IReadOnlyList<SegView> HomeSegs => _score.Domains.Where(d => d.Score.HasValue || Shown(d))
-        .Select(d => new SegView(d.Domain.ToString(), d.Domain.ToString().ToUpperInvariant(), d.Share, d.Score ?? 0, _focus == d.Domain, Empty: !d.Score.HasValue)).ToList();
+        .Select(d => new SegView(d.Domain.ToString(), d.Domain.ToString().ToUpperInvariant(), d.Share, d.Score ?? 0, _focus == d.Domain, Empty: !d.Score.HasValue,
+            Aria: d.Score is double v ? $"{d.Domain}, {Math.Round(v)} of 100" : $"{d.Domain}, nothing measured yet")).ToList();
     public string FocusKey => _focus?.ToString() ?? "";
 
     // ---------- Next ----------
