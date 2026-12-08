@@ -12,13 +12,16 @@ public sealed partial class HomeViewModel : ObservableObject
     readonly MaisonStore _store; readonly Clock _clock; readonly INavigator _nav; readonly IThemeService _theme;
     HomeScore _score = null!;
     Domain? _focus;
+    // the domain the sheet shows: it keeps the last one after the sheet closes, so the sheet slides away with its
+    // content instead of going blank for its exit (_focus is what is open; _shown is what is drawn)
+    Domain? _shown;
 
     public HomeViewModel(MaisonStore store, Clock clock, INavigator navigator, IThemeService theme)
     {
         _store = store; _clock = clock; _nav = navigator; _theme = theme;
         _store.Changed += (_, _) => Refresh();
 #if DEBUG
-        if (Enum.TryParse<Domain>(Environment.GetEnvironmentVariable("MAISON_FOCUS"), out var f)) _focus = f;
+        if (Enum.TryParse<Domain>(Environment.GetEnvironmentVariable("MAISON_FOCUS"), out var f)) _focus = _shown = f;
 #endif
         Refresh();
     }
@@ -37,9 +40,13 @@ public sealed partial class HomeViewModel : ObservableObject
     // ---------- header and lede ----------
     public bool IsNight => _theme.IsDark;
     public string DateText => Today.ToString("ddd · MMM d", System.Globalization.CultureInfo.GetCultureInfo("en-CA")).ToUpperInvariant().Replace(".", "");
-    public string Headline => Scoring.Headline(_score);
+    string RawHeadline => Scoring.Headline(_score);
+    public string Headline => Ui.Glue(RawHeadline);
     public string ScoreText => _score.Score is double s ? Math.Round(s).ToString() : "—";
-    public string CapNote => _score.CapNote ?? "";
+    // when the item holding Home back is the one the headline above just named, the note only says what it costs; with a
+    // sheet open the headline is hidden, so the note names the item again
+    public string CapNote => _score.CapNote is null ? "" : _focus == null && _score.Next is { SafetyOverdue: true } n
+        && RawHeadline.Contains(Scoring.NounOf(n.Item), StringComparison.OrdinalIgnoreCase) ? $"Held at {Scoring.SafetyCap} until that's done" : _score.CapNote;
     [ObservableProperty] public partial string Note { get; set; } = "";
     [RelayCommand] void DismissNote() { _store.Note = null; Note = ""; }
     public string HomeAria => $"Home health {ScoreText}. " + string.Join(". ", _score.Domains.Where(d => d.Score.HasValue || Shown(d)).Select(d => d.Score is double v ? $"{d.Domain} {Math.Round(v)}" : $"{d.Domain}, nothing yet"));
@@ -96,18 +103,19 @@ public sealed partial class HomeViewModel : ObservableObject
     void Focus(string? domain)
     {
         _focus = Enum.TryParse<Domain>(domain, out var d) ? d : null; Form = null;
+        if (_focus != null) _shown = _focus;
         Refresh();
     }
     [RelayCommand] void Close() { if (Form != null) { Form = null; return; } _focus = null; Refresh(); }
 
-    DomainScore? Sheet => _focus is Domain f ? _score.Of(f) : null;
-    public string SheetKicker => _focus switch { Domain.Power => "ELECTRICITY", Domain.Bills => "MONEY OUT", Domain.Taxes => "SET ASIDE", Domain.Care => "UPKEEP", Domain.Projects => "IN PROGRESS", _ => "" };
-    public string SheetTitle => _focus?.ToString() ?? "";
+    DomainScore? Sheet => _shown is Domain f ? _score.Of(f) : null;
+    public string SheetKicker => _shown switch { Domain.Power => "ELECTRICITY", Domain.Bills => "MONEY OUT", Domain.Taxes => "SET ASIDE", Domain.Care => "UPKEEP", Domain.Projects => "IN PROGRESS", _ => "" };
+    public string SheetTitle => _shown?.ToString() ?? "";
     public string SheetScore => Sheet?.Score is double s ? Math.Round(s).ToString() : "";
     public string SheetCapped => Sheet is { Capped: true } ? $"held at {Scoring.MoneyCap}: a bill is overdue" : "";
     public string SheetEmpty => Sheet?.Empty ?? "";
     public string CountsLabel => Sheet is { Score: not null } d ? $"{S.CountOf(d.Domain)} · {Math.Round(d.Share * 100)}%" : "";
-    public string Say => Sheet?.Items.Where(i => i.Say.Length > 0 && i.Counted).OrderBy(i => i.Score).Select(i => i.Say).FirstOrDefault() ?? (Sheet?.Score >= 85 ? "Nothing here needs you." : "");
+    public string Say => Ui.Glue(Sheet?.Items.Where(i => i.Say.Length > 0 && i.Counted).OrderBy(i => i.Score).Select(i => i.Say).FirstOrDefault() ?? (Sheet?.Score >= 85 ? "Nothing here needs you." : ""));
     public IReadOnlyList<SegView> SheetSegs => Sheet?.Items.Where(i => i.Counted).Select(i => new SegView(i.Item.Id, i.Item.Name, i.Share, i.Score!.Value)).ToList() ?? new List<SegView>();
 
     [RelayCommand]
@@ -118,7 +126,7 @@ public sealed partial class HomeViewModel : ObservableObject
         Save(S with { Counts = S.Counts.SetItem(d, next) });
     }
 
-    public string MetricBig => _focus switch
+    public string MetricBig => _shown switch
     {
         Domain.Power => S.Items.OfType<UsageItem>().FirstOrDefault() is { } u && Scoring.MonthlyUse(u, S.Items.OfType<MeterItem>().FirstOrDefault(), H.PowerSource, Today) is double m ? Words.Kwh(m) : "—",
         Domain.Bills => Words.Money(S.Items.OfType<BillItem>().Where(b => b.Domain == Domain.Bills && !b.Autopay && b.Due.DayNumber - Today.DayNumber <= 30 && !(b.PaidOn is DateOnly p && Today.DayNumber - p.DayNumber <= 25)).Sum(b => b.Amount)),
@@ -127,7 +135,7 @@ public sealed partial class HomeViewModel : ObservableObject
         Domain.Projects => S.Items.OfType<ProjectItem>().Count(p => !p.Finished).ToString(),
         _ => "",
     };
-    public string MetricCaption => _focus switch
+    public string MetricCaption => _shown switch
     {
         Domain.Power => S.Items.OfType<UsageItem>().FirstOrDefault() is { } u ? (MetricBig == "—" ? (H.PowerSource == PowerSource.Meter ? "a month, once you've logged two readings" : "a month") : $"a month · budget {Words.Kwh(u.BudgetKwh)}") + (H.PowerSource == PowerSource.Connected ? " · simulated Hydro-Québec data" : "") : "",
         Domain.Bills => "due in the next 30 days · " + Sheet!.Items.Count(i => i.Overdue) + " overdue",
@@ -141,7 +149,10 @@ public sealed partial class HomeViewModel : ObservableObject
 
     RowView RowOf(Scored s)
     {
-        var counts = s.Counted ? $"counts {Math.Round(s.Share * 100)}%" : s.Item is SlipItem ? "counts from March" : "not counted yet";
+        // a row says how it counts only when that tells you something: raised stakes, or not counting yet. Its share of
+        // the domain (a percentage) is the model's business, not the reader's.
+        var counts = !s.Counted ? (s.Item is SlipItem ? "counts from March" : "not counted yet")
+            : s.Item is CareItem { Stakes: Stakes.Safety } ? "counts three times" : s.Item is CareItem { Stakes: Stakes.Costly } ? "counts twice" : "";
         double progress = s.Item switch
         {
             CareItem c => CareProgress(c),
@@ -235,8 +246,8 @@ public sealed partial class HomeViewModel : ObservableObject
     public bool IsEditing => Form != null;
     partial void OnFormChanged(FormViewModel? value) => OnPropertyChanged(nameof(IsEditing));
 
-    public string AddLabel => _focus switch { Domain.Bills => "Add a bill", Domain.Care => "Add a task", Domain.Projects => "Add a project", _ => "" };
-    public string PowerSwitchLabel => _focus == Domain.Power ? (H.PowerSource == PowerSource.Meter ? "Connect Hydro-Québec (simulated)" : "Read the meter instead") : "";
+    public string AddLabel => _shown switch { Domain.Bills => "Add a bill", Domain.Care => "Add a task", Domain.Projects => "Add a project", _ => "" };
+    public string PowerSwitchLabel => _shown == Domain.Power ? (H.PowerSource == PowerSource.Meter ? "Connect Hydro-Québec (simulated)" : "Read the meter instead") : "";
 
     [RelayCommand]
     void Add()

@@ -109,7 +109,8 @@ public sealed partial class OnboardingViewModel : ObservableObject
         _ => "",
     };
 
-    public string RevealTitle => "Welcome home" + (Name is { Length: > 0 } n && n != "Home" ? ", " + n : "") + ".";
+    // a short name stays on one line ("Chez nous", never "Chez / nous")
+    public string RevealTitle => "Welcome home" + (Name is { Length: > 0 } n && n != "Home" ? ", " + (n.Length <= 20 ? n.Replace(' ', '\u00A0') : n) : "") + ".";
 
     // ---------- step controls ----------
     void Set(HomeParams q) { _look = HomeOptions.Normalize(q); Refresh(); }

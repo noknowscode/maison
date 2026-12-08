@@ -79,7 +79,7 @@
             <!-- xaml-lint: allow card - a hint pill over the island, not a container -->
             <Border Padding="10,6" CornerRadius="14" Background="{ThemeResource CardBrush}" BorderBrush="{ThemeResource HairBrush}" BorderThickness="1"
                     Visibility="{Binding IsTurned, ElementName=Island, Converter={StaticResource NotVis}}">
-              <TextBlock Text="DRAG TO TURN" Style="{StaticResource KickerSmall}" />
+              <TextBlock Text="DRAG TO TURN" Style="{StaticResource Kicker}" />
             </Border>
           </Grid>
           <Button Style="{StaticResource PillButton}" Command="{Binding ResetCommand, ElementName=Island}"
@@ -157,7 +157,7 @@
               <StackPanel Spacing="{StaticResource SpaceGroup}" Padding="0,0,0,24">
                 <!-- xaml-lint: allow card - a badge marking values read from the photo -->
                 <Border HorizontalAlignment="Left" Padding="10,6" CornerRadius="12" Background="{ThemeResource WashBillsBrush}" Visibility="{x:Bind m:Ui.Vis(ViewModel.FromPhoto), Mode=OneWay}">
-                  <TextBlock Text="FROM YOUR PHOTO · EDITABLE" Style="{StaticResource KickerSmall}" />
+                  <TextBlock Text="FROM YOUR PHOTO · EDITABLE" Style="{StaticResource Kicker}" />
                 </Border>
                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.Tiles, Mode=OneWay}" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsType), Mode=OneWay}">
                   <ItemsRepeater.Layout>
@@ -238,7 +238,7 @@
               <RowDefinition Height="*" />
               <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <TextBlock Text="{x:Bind ViewModel.RevealCount, Mode=OneWay}" Style="{StaticResource Body}" />
+            <TextBlock Text="{x:Bind ViewModel.RevealCount, Mode=OneWay}" Style="{StaticResource CardTitle}" />
             <ScrollViewer x:Name="RevealList" Grid.Row="1" MaxHeight="330" VerticalScrollBarVisibility="Hidden">
               <ItemsRepeater ItemsSource="{x:Bind ViewModel.Reveal, Mode=OneWay}">
                 <ItemsRepeater.Layout>
@@ -261,7 +261,7 @@
                               </Grid.ColumnDefinitions>
                               <TextBlock Text="{x:Bind Part}" Style="{StaticResource SmallFine}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" VerticalAlignment="Top" Margin="0,3,0,0" />
                               <StackPanel Grid.Column="1">
-                                <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodySmall}" />
+                                <TextBlock Text="{x:Bind Name}" Style="{StaticResource Body}" />
                                 <TextBlock Text="{x:Bind Detail}" Style="{StaticResource SmallFine}" />
                               </StackPanel>
                             </Grid>

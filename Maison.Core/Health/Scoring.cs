@@ -19,6 +19,8 @@ public sealed record HomeScore(double? Score, string Band, IReadOnlyList<DomainS
 public static class Scoring
 {
     public const int SafetyCap = 69, MoneyCap = 59;
+    /// <summary>The longest reason that still fits the headline's three lines after its band (Newsreader at 26 pt on a 372 pt column).</summary>
+    public const int SayFits = 68;
     /// <summary>Only an item scoring under this can be Next: due within a week, overdue or behind. A bill due in ten months never is.</summary>
     public const int NextBelow = 90;
     public static readonly Domain[] Order = { Domain.Power, Domain.Bills, Domain.Taxes, Domain.Care, Domain.Projects };
@@ -204,7 +206,26 @@ public static class Scoring
     }
 
     /// <summary>The item as a sentence names it: its Noun, else "the" plus its name in lower case.</summary>
-    public static string NounOf(Item i) => i.Noun ?? (i is ProjectItem ? i.Name : i.Name.Length > 1 && char.IsUpper(i.Name[0]) && !char.IsUpper(i.Name[1]) ? "the " + char.ToLowerInvariant(i.Name[0]) + i.Name[1..] : i.Name);
+    /// <summary>The item as a noun inside a sentence. Seeded items carry their own (Noun). A name you wrote yourself reads
+    /// as "the furnace filter" when it is a thing, and stays as written, in quotes, when it is a task ("Clean the gutters"),
+    /// because "the clean the gutters" is not a sentence. Projects keep their name.</summary>
+    public static string NounOf(Item i)
+    {
+        if (i.Noun is { } noun) return noun;
+        if (i is ProjectItem) return i.Name;
+        var first = i.Name.Split(' ', 2)[0].ToLowerInvariant();
+        if (TaskVerbs.Contains(first)) return "\u201C" + i.Name + "\u201D";
+        return i.Name.Length > 1 && char.IsUpper(i.Name[0]) && !char.IsUpper(i.Name[1]) ? "the " + char.ToLowerInvariant(i.Name[0]) + i.Name[1..] : i.Name;
+    }
+
+    static readonly HashSet<string> TaskVerbs = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "aerate", "book", "buy", "call", "caulk", "change", "check", "clean", "clear", "close", "cover", "cut", "descale", "drain",
+        "dust", "empty", "fix", "flush", "inspect", "install", "mow", "oil", "open", "order", "paint", "pay", "plant", "polish",
+        "prune", "rake", "recaulk", "refill", "renew", "repaint", "repair", "replace", "reseal", "salt", "schedule", "seal",
+        "service", "shovel", "spray", "stain", "store", "sweep", "swap", "test", "tighten", "treat", "trim", "uncover", "update",
+        "vacuum", "wash", "water", "winterize",
+    };
 
     public static Scored ScoreItem(Item item, MaisonState state, DateOnly today) => item switch
     {
@@ -284,7 +305,8 @@ public static class Scoring
     public static string Headline(HomeScore h)
     {
         var band = h.Band + ".";
-        if (h.Next is { Say.Length: > 0 } n) return band + " " + n.Say;
+        // a reason too long for three lines would be cut before its verdict; the Next card carries the item then
+        if (h.Next is { Say.Length: > 0 } n) return n.Say.Length <= SayFits ? band + " " + n.Say : band;
         if (h.Next != null) return band + " " + Words.Cap(NounOf(h.Next.Item)) + " is next.";
         return h.Score.HasValue ? band + " Nothing needs you today." : band;
     }

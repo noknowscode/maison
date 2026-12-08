@@ -57,7 +57,9 @@ public partial class App : Application
 
 #if DEBUG
         // screen recordings under a virtual display: island redraws alone weren't always put on screen there (N1, drags),
-        // so MAISON_KEEPALIVE=1 nudges the window's opacity every frame to make each frame reach the screen
+        // so MAISON_KEEPALIVE=1 nudges the window's opacity every frame to make each frame reach the screen. Leave it off
+        // when checking the app: with it on, content swapped by a visibility change (a form replacing the domain view)
+        // can stay unpainted (measured 2026-12-08: 1 in 6 forms painted with it, 6 in 6 without)
         if (Environment.GetEnvironmentVariable("MAISON_KEEPALIVE") == "1" && MainWindow.Content is UIElement root)
         {
             var keep = Ui.CreateTimer(); keep.Interval = TimeSpan.FromMilliseconds(16);

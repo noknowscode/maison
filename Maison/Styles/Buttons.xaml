@@ -121,7 +121,8 @@
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Background" Value="{ThemeResource CardBrush}" />
     <Setter Property="Padding" Value="16,11" />
-    <Setter Property="MinHeight" Value="44" />
+    <!-- 46, the ink button's height: the two sit side by side (Cancel / Save) and stacked (Build / Start from a photo) -->
+    <Setter Property="MinHeight" Value="46" />
   </Style>
 
   <!-- 48 pt to tap (Material's minimum), 44 pt in the layout: the -2 margin keeps every glyph where it was -->

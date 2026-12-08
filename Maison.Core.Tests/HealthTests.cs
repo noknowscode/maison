@@ -139,6 +139,24 @@ public class HealthRuleTests
         Assert.Equal(Math.Round((95 + 0.5 * 75) / 1.5, 1), Scoring.Evaluate(less, Today).Score);
     }
 
+    [Theory]
+    [InlineData("Furnace filter", "the furnace filter")]
+    [InlineData("HVAC service", "HVAC service")]
+    [InlineData("Clean the gutters", "\u201CClean the gutters\u201D")]
+    [InlineData("Test the smoke alarms on every floor", "\u201CTest the smoke alarms on every floor\u201D")]
+    public void A_name_you_wrote_reads_as_a_noun(string name, string noun) =>
+        Assert.Equal(noun, Scoring.NounOf(new CareItem { Id = "c", Name = name, Domain = Domain.Care }));
+
+    [Fact]
+    public void A_reason_too_long_for_the_headline_leaves_it_to_the_next_card()
+    {
+        var s = State(new CareItem { Id = "care.long", Name = "Test the smoke and carbon monoxide alarms on every floor", Domain = Domain.Care,
+            Stakes = Stakes.Safety, EveryDays = 100, Started = Today.AddDays(-102) });
+        var h = Scoring.Evaluate(s, Today);
+        Assert.True(h.Next!.Say.Length > Scoring.SayFits);
+        Assert.Equal(h.Band + ".", Scoring.Headline(h));
+    }
+
     [Fact]
     public void Overdue_safety_task_holds_Home_at_69()
     {

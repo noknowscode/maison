@@ -36,13 +36,20 @@ public sealed partial record RowView(string Id, string Name, string Status, stri
     public bool HasAction => Action.Length > 0;
     public bool ShowInk => HasAction && Needs;
     public bool ShowGhost => HasAction && !Needs;
-    public string Aria => $"{Name}, {Status}, {Counts}";
+    public string Aria => Counts.Length > 0 ? $"{Name}, {Status}, {Counts}" : $"{Name}, {Status}";
 }
 
 public sealed partial record StepView(string Id, string Text, bool Done, ICommand Toggle, ICommand Remove);
 
 public static class Ui
 {
+    /// <summary>Joins a sentence's last two words with a no-break space, so a wrapped heading never ends on one short word
+    /// alone ("overdue." on its own line).</summary>
+    public static string Glue(string s)
+    {
+        var at = s.LastIndexOf(' ');
+        return at > 0 && s.Length - at - 1 <= 10 && s.Count(c => c == ' ') >= 3 ? s[..at] + "\u00A0" + s[(at + 1)..] : s;
+    }
     public static Visibility Vis(bool on) => on ? Visibility.Visible : Visibility.Collapsed;
     public static Visibility Not(bool on) => on ? Visibility.Collapsed : Visibility.Visible;
     public static Visibility Has(string? s) => string.IsNullOrEmpty(s) ? Visibility.Collapsed : Visibility.Visible;

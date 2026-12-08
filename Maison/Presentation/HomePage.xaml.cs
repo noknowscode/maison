@@ -34,7 +34,19 @@ public sealed partial class HomePage : Page
         // the hint fades once per toast; the card's lift is re-measured on every change, because the card it lifts
         // can change under the toast (a completion brings the next item in)
         if (toast != _roomy) { _roomy = toast; Motion.FadeTo(HintText, toast ? 0 : 1); }
-        var need = toast ? Room() : 0;
+        Lift(toast ? Room() : 0);
+        // a change that also shows the card (a sheet closing) is measured before the card is laid out, which over-lifts
+        // it by about 30 pt: measure once more after the next layout pass
+        if (toast && !_settling)
+        {
+            _settling = true;
+            void Again(object? s, object e) { NextBlock.LayoutUpdated -= Again; _settling = false; if (_roomy) Lift(Room()); }
+            NextBlock.LayoutUpdated += Again;
+        }
+    }
+    bool _settling;
+    void Lift(double need)
+    {
         if (Math.Abs(need - _room) < 0.5) return;
         _room = need; Motion.Shift(NextBlock, 0, -need);
     }

@@ -65,7 +65,6 @@
           </Grid>
         </Border>
         <StackPanel x:Name="Lede" Spacing="{StaticResource SpaceAttached}" Visibility="{x:Bind m:Ui.Not(ViewModel.IsFocused), Mode=OneWay}">
-          <TextBlock Text="HOME HEALTH" Style="{StaticResource Kicker}" />
           <TextBlock Text="{x:Bind ViewModel.Headline, Mode=OneWay}" Style="{StaticResource Lede}" MaxLines="3" TextTrimming="WordEllipsis" />
         </StackPanel>
         <!-- the score and the bar glide when the headline above them collapses for a sheet (a FLIP in code-behind) -->
@@ -117,7 +116,7 @@
             </Grid.ColumnDefinitions>
             <StackPanel Spacing="{StaticResource SpaceAttached}" VerticalAlignment="Center">
               <TextBlock Text="{x:Bind ViewModel.NextKicker, Mode=OneWay}" Style="{StaticResource Kicker}" />
-              <TextBlock Text="{x:Bind ViewModel.NextName, Mode=OneWay}" Style="{StaticResource CardTitle}" MaxLines="2" />
+              <TextBlock Text="{x:Bind ViewModel.NextName, Mode=OneWay}" Style="{StaticResource CardTitle}" MaxLines="2" TextTrimming="WordEllipsis" />
               <TextBlock Text="{x:Bind ViewModel.NextStatus, Mode=OneWay}" Style="{StaticResource Small}" />
             </StackPanel>
             <Button Grid.Column="1" Style="{StaticResource InkButton}" MinWidth="104" Command="{x:Bind ViewModel.DoNextCommand}" Content="{x:Bind ViewModel.NextAction, Mode=OneWay}" />
@@ -150,7 +149,7 @@
                   <TextBlock Text="{x:Bind ViewModel.SheetScore, Mode=OneWay}" Style="{StaticResource DataLead}" VerticalAlignment="Bottom" Margin="0,0,0,7" />
                 </StackPanel>
               </StackPanel>
-              <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="-2,-2,-2,2" Command="{x:Bind ViewModel.CloseCommand}" AutomationProperties.Name="Close">
+              <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="-2,-2,-2,2" KeyboardAcceleratorPlacementMode="Hidden" Command="{x:Bind ViewModel.CloseCommand}" AutomationProperties.Name="Close">
                 <!-- Escape does what system Back does: closes the form, then the sheet -->
                 <Button.KeyboardAccelerators>
                   <KeyboardAccelerator Key="Escape" />
@@ -203,14 +202,14 @@
                           <TextBlock Text="{x:Bind Name}" TextWrapping="Wrap" Style="{StaticResource RowTitle}" />
                         </Button>
                         <TextBlock Text="{x:Bind Status}" Style="{StaticResource Small}" />
-                        <TextBlock Text="{x:Bind Counts}" Style="{StaticResource SmallFine}" Opacity="0.8" />
+                        <TextBlock Text="{x:Bind Counts}" Style="{StaticResource SmallFine}" Visibility="{x:Bind m:Ui.Has(Counts)}" />
                         <ProgressBar Value="{x:Bind Progress}" Maximum="1" Height="3" MinHeight="3" Foreground="{ThemeResource InkBrush}" Background="{ThemeResource TrackBrush}"
                                      Margin="0,6,0,0" HorizontalAlignment="Stretch" Visibility="{x:Bind m:Ui.Pos(Progress)}" />
                       </StackPanel>
                       <!-- the filled action only on a row that needs you; the rest stay quiet (L1) -->
                       <Button Grid.Column="1" Style="{StaticResource InkButton}" MinWidth="88" MinHeight="44" Padding="14,11" Command="{x:Bind Act}" Content="{x:Bind Action}"
                               VerticalAlignment="Top" Visibility="{x:Bind m:Ui.Vis(ShowInk)}" />
-                      <Button Grid.Column="1" Style="{StaticResource GhostButton}" MinWidth="88" Padding="14,11" Command="{x:Bind Act}" Content="{x:Bind Action}"
+                      <Button Grid.Column="1" Style="{StaticResource GhostButton}" MinWidth="88" MinHeight="44" Padding="14,11" Command="{x:Bind Act}" Content="{x:Bind Action}"
                               VerticalAlignment="Top" Visibility="{x:Bind m:Ui.Vis(ShowGhost)}" />
                     </Grid>
                   </DataTemplate>
