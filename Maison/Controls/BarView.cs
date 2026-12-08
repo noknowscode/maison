@@ -57,6 +57,7 @@ public sealed partial class BarView : Grid
         while (_buttons.Count < n)
         {
             var b = new Button { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Stretch, Style = SegmentStyle };
+            b.GotFocus += OnSegmentFocus; b.LostFocus += OnSegmentFocus;
             _buttons.Add(b); Children.Add(b);
         }
         for (int i = 0; i < n; i++)
@@ -75,6 +76,25 @@ public sealed partial class BarView : Grid
         for (int i = 0; i < _buttons.Count; i++) { _buttons[i].Margin = new Thickness(x, 0, 0, 0); _buttons[i].Width = widths[i]; x += widths[i] + Gap; }
     }
 
+    // A segment with keyboard focus turns its domain's colour (no ring): it eases there and back (Motion.Fast), and a
+    // tap's focus leaves it as it is, so only someone moving by keyboard sees it.
+    readonly Dictionary<string, double> _hiFrom = new(), _hiTo = new();
+    double _kh = 1;
+    readonly object _hiTween = new();
+    string? _hiKey;
+    double HiOf(string key) => _hiTo.TryGetValue(key, out var to) ? _hiFrom[key] + (to - _hiFrom[key]) * _kh : 0;
+
+    void OnSegmentFocus(object sender, RoutedEventArgs e)
+    {
+        var at = _buttons.FindIndex(b => b.FocusState == FocusState.Keyboard);
+        var key = at >= 0 && Segments is { } segs && at < segs.Count ? segs[at].Key : null;
+        if (key == _hiKey) return;
+        _hiKey = key;
+        if (Segments is not { } all) return;
+        foreach (var n in all) { _hiFrom[n.Key] = HiOf(n.Key); _hiTo[n.Key] = n.Key == key ? 1 : 0; }
+        Motion.Tween(_hiTween, Motion.Fast, Motion.Smooth, k => { _kh = k; Invalidate(); });
+    }
+
     // Left and Right step between segments, like the stops of a toolbar
     void OnKey(object sender, KeyRoutedEventArgs e)
     {
@@ -84,6 +104,9 @@ public sealed partial class BarView : Grid
         if (to == at || to < 0 || to >= _buttons.Count) return;
         _buttons[to].Focus(FocusState.Keyboard); e.Handled = true;
     }
+
+    static SKColor Blend(SKColor a, SKColor b, double k) => new(
+        (byte)Math.Round(a.Red + (b.Red - a.Red) * k), (byte)Math.Round(a.Green + (b.Green - a.Green) * k), (byte)Math.Round(a.Blue + (b.Blue - a.Blue) * k));
 
     const float Gap = 6;
     /// <summary>Each segment as wide as its share, but never too narrow to see and tap.</summary>
@@ -156,7 +179,9 @@ public sealed partial class BarView : Grid
             canvas.DrawRoundRect(new SKRect(x, y, x + w, y + h), r, r, track);
             if (s.Empty) { x += w + Gap; continue; }
             var score = ScoreOf(s.Key, s.Score);
-            fill.Color = ink.WithAlpha(Mix(Wash ? 235 : 150 + score / 100 * 85, 70, dim));
+            var hi = HiOf(s.Key);
+            var tone = hi > 0 && Enum.TryParse<Domain>(s.Key, out var dd) ? Blend(ink, Palette.Deep(dd), hi) : ink;
+            fill.Color = tone.WithAlpha(Mix(Wash ? 235 : 150 + score / 100 * 85, 70, dim * (1 - hi)));
             var fw = Math.Max(h, w * (float)Math.Clamp(score / 100, 0, 1));
             canvas.DrawRoundRect(new SKRect(x, y, x + fw, y + h), r, r, fill);
             x += w + Gap;

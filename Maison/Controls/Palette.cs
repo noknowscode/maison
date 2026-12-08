@@ -98,6 +98,13 @@ public static class Palette
 
     public static readonly SKColor GlassRail = new(214, 226, 232, 128);
 
+    /// <summary>A domain's own colour at full strength: the glow's hue, deep enough to stand 3.6:1 or more against both
+    /// the ink it replaces and the page behind it, in either theme (a focused bar segment).</summary>
+    public static SKColor Deep(Domain d) => Hex(d switch
+    {
+        Domain.Power => "#8B752E", Domain.Bills => "#4A7CA4", Domain.Taxes => "#8A66BA", Domain.Care => "#5E813A", _ => "#B06342",
+    });
+
     /// <summary>Domain glow colours (the light pool behind a focused part) and washes (beacon rings).</summary>
     public static SKColor Glow(Domain d, bool night) => Hex((night, d) switch
     {
