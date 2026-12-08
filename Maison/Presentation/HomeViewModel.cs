@@ -171,16 +171,16 @@ public sealed partial class HomeViewModel : ObservableObject
         var id = s.Item.Id; var n = s.Item.Name; var d = s.Item.Domain;
         switch (s.Item)
         {
-            case CareItem: Commit(Actions.MarkDone(S, id, Today), $"{n} done", d); break;
-            case BillItem: Commit(Actions.MarkPaid(S, id, Today), $"{n} paid", d); break;
-            case SlipItem: Commit(Actions.Receive(S, id), $"{n} received", d); break;
+            case CareItem: Commit(Actions.MarkDone(S, id, Today), $"{n} done", d, celebrate: true); break;
+            case BillItem: Commit(Actions.MarkPaid(S, id, Today), $"{n} paid", d, celebrate: true); break;
+            case SlipItem: Commit(Actions.Receive(S, id), $"{n} received", d, celebrate: true); break;
             case ProjectItem p when p.Steps.Length > 0:
                 var step = p.Steps.FirstOrDefault(x => x.Done == null)?.Text;
-                Commit(Actions.TickNext(S, id, Today), step is { Length: > 0 } ? $"{step}: done" : $"{n}: step done", d); break;
+                Commit(Actions.TickNext(S, id, Today), step is { Length: > 0 } ? $"{step}: done" : $"{n}: step done", d, celebrate: true); break;
             case SetAsideItem t when t.SetAside is decimal a && Scoring.ExpectedAside(t, Today) - a > 0:
                 var add = Scoring.ExpectedAside(t, Today) - a;
-                Commit(Actions.AddAside(S, id, add), $"{Words.Money(add)} set aside", d); break;
-            case SetAsideItem t when t.SetAside != null: Commit(Actions.PaidInstalment(S, id, Today), $"{n} instalment paid", d); break;
+                Commit(Actions.AddAside(S, id, add), $"{Words.Money(add)} set aside", d, celebrate: true); break;
+            case SetAsideItem t when t.SetAside != null: Commit(Actions.PaidInstalment(S, id, Today), $"{n} instalment paid", d, celebrate: true); break;
             default: Focus(s.Item.Domain.ToString()); Edit(s.Item); break;
         }
     }
@@ -192,7 +192,10 @@ public sealed partial class HomeViewModel : ObservableObject
     [ObservableProperty] public partial bool CanUndo { get; set; }
 
     /// <summary>Save a change, then say what moved, with Undo for five seconds. Undo restores the state from before this change.</summary>
-    void Commit(MaisonState next, string what, Domain domain)
+    /// <summary>Something on the list was done (paid, ticked, received): the view answers on the house, at that domain's light.</summary>
+    public event Action<Domain>? Completed;
+
+    void Commit(MaisonState next, string what, Domain domain, bool celebrate = false)
     {
         if (Previewing) { Confirm(ReadOnlyNote, false); return; }
         var before = S;
@@ -200,6 +203,7 @@ public sealed partial class HomeViewModel : ObservableObject
         var d = _score.Of(domain).Score is double ds ? $" · {domain} {Math.Round(ds)}" : "";
         Confirm($"{what}{d} · Home {ScoreText}", true);
         _undo = before;
+        if (celebrate) Completed?.Invoke(domain);
     }
 
     void Confirm(string text, bool undo)

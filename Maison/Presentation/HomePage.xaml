@@ -72,7 +72,8 @@
         <!-- label and score read as one line: bottom-aligned boxes, then the label nudged so the two baselines meet -->
         <Grid AutomationProperties.Name="{x:Bind ViewModel.HomeAria, Mode=OneWay}">
           <TextBlock Text="HOME" Style="{StaticResource Kicker}" VerticalAlignment="Bottom" Margin="0,0,0,2" />
-          <TextBlock Text="{x:Bind ViewModel.ScoreText, Mode=OneWay}" Style="{StaticResource Data}" FontSize="16" HorizontalAlignment="Right" />
+          <!-- the score counts to a new value (Counter), so a change you made reads as movement -->
+          <TextBlock c:Counter.Value="{x:Bind ViewModel.ScoreText, Mode=OneWay}" Style="{StaticResource Data}" FontSize="16" HorizontalAlignment="Right" />
         </Grid>
         <c:BarView Height="22" Segments="{x:Bind ViewModel.HomeSegs, Mode=OneWay}" FocusKey="{x:Bind ViewModel.FocusKey, Mode=OneWay}"
                    Night="{x:Bind ViewModel.IsNight, Mode=OneWay}" SegmentCommand="{x:Bind ViewModel.FocusCommand}" />
@@ -89,7 +90,7 @@
               HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,20,0" Visibility="{Binding IsTurned, ElementName=Island, Converter={StaticResource Vis}}" />
 
       <!-- Next -->
-      <StackPanel Grid.Row="3" Padding="20,0,20,16" Spacing="{StaticResource SpaceItem}">
+      <StackPanel x:Name="NextBlock" Grid.Row="3" Padding="20,0,20,16" Spacing="{StaticResource SpaceItem}">
         <Border Background="{ThemeResource CardBrush}" CornerRadius="{StaticResource CardRadius}" BorderBrush="{ThemeResource HairBrush}" BorderThickness="1" Padding="16,6,6,6"
                 Visibility="{x:Bind m:Ui.Has(ViewModel.Note), Mode=OneWay}">
           <Grid ColumnSpacing="{StaticResource SpaceRelated}">
@@ -119,7 +120,7 @@
           </Grid>
         </Border>
         <TextBlock Text="Nothing needs you today." Style="{StaticResource Say}" HorizontalAlignment="Center" Visibility="{x:Bind m:Ui.Vis(ViewModel.ShowQuiet), Mode=OneWay}" />
-        <TextBlock Text="{x:Bind ViewModel.Hint, Mode=OneWay}" Style="{StaticResource Small}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,4,0,0"
+        <TextBlock x:Name="HintText" Text="{x:Bind ViewModel.Hint, Mode=OneWay}" Style="{StaticResource Small}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,4,0,0"
                    Visibility="{x:Bind m:Ui.Not(ViewModel.IsFocused), Mode=OneWay}" />
       </StackPanel>
 
@@ -314,12 +315,18 @@
               Background="{ThemeResource InkBrush}" Visibility="Collapsed">
         <Grid ColumnSpacing="{StaticResource SpaceRelated}">
           <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
-          <TextBlock x:Name="ToastText" Style="{StaticResource Small}" FontSize="12" Foreground="{ThemeResource OnInkBrush}"
+          <!-- a done thing gets a check that springs in; messages without Undo don't -->
+          <Grid x:Name="ToastCheck" Width="22" Height="22" VerticalAlignment="Center" Visibility="Collapsed">
+            <Ellipse Stroke="{ThemeResource OnInkBrush}" StrokeThickness="1.2" />
+            <FontIcon Glyph="&#xE73E;" FontSize="11" Foreground="{ThemeResource OnInkBrush}" />
+          </Grid>
+          <TextBlock x:Name="ToastText" Grid.Column="1" Style="{StaticResource Small}" FontSize="12" Foreground="{ThemeResource OnInkBrush}"
                      TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,8" />
-          <Button Grid.Column="1" Style="{StaticResource QuietButton}" Padding="16,10" MinHeight="44" VerticalAlignment="Center"
+          <Button Grid.Column="2" Style="{StaticResource QuietButton}" Padding="16,10" MinHeight="44" VerticalAlignment="Center"
                   x:Name="UndoButton" Command="{x:Bind ViewModel.UndoCommand}" AutomationProperties.Name="Undo">
             <TextBlock Text="Undo" FontFamily="{StaticResource MonoMedium}" FontSize="12" Foreground="{ThemeResource OnInkBrush}" />
           </Button>

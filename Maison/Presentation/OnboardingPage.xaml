@@ -159,7 +159,7 @@
                   </ItemsRepeater.Layout>
                   <ItemsRepeater.ItemTemplate>
                     <DataTemplate x:DataType="m:TileView">
-                      <Button Style="{StaticResource QuietButton}" Command="{x:Bind Pick}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" AutomationProperties.Name="{x:Bind Label}">
+                      <Button Style="{StaticResource QuietButton}" c:Tactile.Selects="True" Command="{x:Bind Pick}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" AutomationProperties.Name="{x:Bind Label}">
                         <Grid>
                           <Border CornerRadius="14" Background="{ThemeResource FaintBrush}" BorderBrush="{ThemeResource HairBrush}" BorderThickness="1" />
                           <Border CornerRadius="14" BorderBrush="{ThemeResource InkBrush}" BorderThickness="1.5" Visibility="{x:Bind m:Ui.Vis(IsOn)}" />

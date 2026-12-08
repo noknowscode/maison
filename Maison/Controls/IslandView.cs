@@ -110,7 +110,16 @@ public sealed partial class IslandView : Grid
     void Rebuild() { _rr = null; Invalidate(); }
 
     /// <summary>Turn to an angle (the pool toggle swings the island round to show the back yard).</summary>
+    double _vx, _lastX; DateTime _lastT;
     public void TurnTo(double az, double el) { _tAz = az; _tEl = Math.Clamp(el, 12, 60); Animate(); }
+
+    // a completed task answers where it lives: one soft ring spreads from that domain's light and fades
+    readonly List<(Domain D, DateTime At)> _pulses = new();
+    public void Pulse(Domain d)
+    {
+        if (Still) return;
+        _pulses.RemoveAll(p => p.D == d); _pulses.Add((d, Now)); Animate();
+    }
     public void ResetView() => TurnTo(IsoMath.DEF_AZ + Math.Round((_tAz - IsoMath.DEF_AZ) / 360) * 360, IsoMath.DEF_EL);
     /// <summary>Turn the shortest way round so the given azimuth faces you.</summary>
     public void Face(double az, double minEl) => TurnTo(_tAz + ((((az - _tAz) % 360) + 540) % 360) - 180, Math.Max(_tEl, minEl));
@@ -137,7 +146,8 @@ public sealed partial class IslandView : Grid
         var kz = 1 - Math.Exp(-dt / 110);        // focus settles a little slower
         _az += (_tAz - _az) * k; _el += (_tEl - _el) * k; _zoom += (_tZoom - _zoom) * kz;
         if (FocusBeacon != null) _shownFocus = FocusBeacon;
-        var done = Math.Abs(_tAz - _az) < 0.05 && Math.Abs(_tEl - _el) < 0.05 && Math.Abs(_tZoom - _zoom) < 0.002 && !Fading && !Placing;
+        _pulses.RemoveAll(p => (now - p.At).TotalMilliseconds > Motion.Pulse);
+        var done = Math.Abs(_tAz - _az) < 0.05 && Math.Abs(_tEl - _el) < 0.05 && Math.Abs(_tZoom - _zoom) < 0.002 && !Fading && !Placing && _pulses.Count == 0;
         if (done) { _az = _tAz; _el = _tEl; _zoom = _tZoom; if (_zoom == 0) _shownFocus = null; _timer?.Stop(); }
         IsTurned = Math.Abs(((_tAz - IsoMath.DEF_AZ) % 360 + 540) % 360 - 180) > 1.5 || Math.Abs(_tEl - IsoMath.DEF_EL) > 1.5;
         Invalidate();
@@ -147,7 +157,7 @@ public sealed partial class IslandView : Grid
     void OnDown(object sender, PointerRoutedEventArgs e)
     {
         if (!Interactive) return;
-        _down = e.GetCurrentPoint(this).Position; _dAz = _tAz; _dEl = _tEl; _moved = false;
+        _down = e.GetCurrentPoint(this).Position; _dAz = _tAz; _dEl = _tEl; _moved = false; _vx = 0; _lastX = _down.Value.X; _lastT = Now;
         CapturePointer(e.Pointer); e.Handled = true;
     }
     void OnMove(object sender, PointerRoutedEventArgs e)
@@ -156,6 +166,9 @@ public sealed partial class IslandView : Grid
         var p = e.GetCurrentPoint(this).Position; double dx = p.X - d.X, dy = p.Y - d.Y;
         if (!_moved && Math.Sqrt(dx * dx + dy * dy) < 4) return;
         _moved = true;
+        var now = Now; var dtm = (now - _lastT).TotalMilliseconds;
+        if (dtm > 0) _vx = 0.6 * _vx + 0.4 * ((p.X - _lastX) / dtm);   // px per ms, lightly smoothed
+        _lastX = p.X; _lastT = now;
         // across spins the island under your finger, down tilts its top toward you
         TurnTo(_dAz + dx * 0.5, _dEl + dy * 0.3);
         e.Handled = true;
@@ -167,6 +180,10 @@ public sealed partial class IslandView : Grid
             var hit = _hits.Select(h => (h.B, D: Math.Sqrt((h.P.X - d.X) * (h.P.X - d.X) + (h.P.Y - d.Y) * (h.P.Y - d.Y)))).Where(h => h.D < 26).OrderBy(h => h.D).FirstOrDefault();
             if (hit.B != null && BeaconCommand?.CanExecute(hit.B.Domain.ToString()) == true) BeaconCommand.Execute(hit.B.Domain.ToString());
         }
+        // a flick carries: the turn continues for about 180 ms' worth of the finger's speed and eases out (the follow
+        // in Step does the slowing); a drag that stopped before letting go doesn't carry
+        if (_down != null && _moved && (Now - _lastT).TotalMilliseconds < 60 && !Still)
+            TurnTo(_tAz + Math.Clamp(_vx * 180 * 0.5, -60, 60), _tEl);
         _down = null;
         ReleasePointerCaptures();
     }
@@ -356,6 +373,7 @@ public sealed partial class IslandView : Grid
                 placed.Add(q);
                 var on =f != null && t > 0.5 && b.Domain == f.Domain;
                 DrawBeacon(canvas, q, b.Domain, night, on, f != null && t > 0.5 && !on);
+                foreach (var pu in _pulses) if (pu.D == b.Domain) DrawPulse(canvas, q, b.Domain, night, (Now - pu.At).TotalMilliseconds / Motion.Pulse);
                 _hits.Add((b, E(q)));   // drawn inside the placement transform; tapped in screen space
             }
         if (ShowPin && rr.Unit is { Facing: true } u) DrawPin(canvas, M(new SKPoint((float)u.X, (float)u.Y)), night);
@@ -419,6 +437,18 @@ public sealed partial class IslandView : Grid
     }
 
 #pragma warning restore CS0618
+
+    // the ring grows fast and slows (EaseSmooth) while it fades, so it reads as one breath out from the light
+    static void DrawPulse(SKCanvas canvas, SKPoint q, Domain d, bool night, double age)
+    {
+        if (age < 0 || age >= 1) return;
+        var e = Motion.Smooth(age);
+        using var ring = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = (float)(2.4 - 1.4 * e),
+            Color = Palette.Ink(night).WithAlpha((byte)(170 * Math.Pow(1 - age, 1.6))) };
+        canvas.DrawCircle(q, (float)(11 + 26 * e), ring);
+        using var glow = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Fill, Color = Palette.Glow(d, night).WithAlpha((byte)(120 * (1 - e))) };
+        canvas.DrawCircle(q, (float)(13 + 12 * e), glow);
+    }
 
     static void DrawBeacon(SKCanvas canvas, SKPoint q, Domain d, bool night, bool focused, bool dim)
     {
