@@ -76,8 +76,8 @@ public sealed partial class BarView : Grid
         for (int i = 0; i < _buttons.Count; i++) { _buttons[i].Margin = new Thickness(x, 0, 0, 0); _buttons[i].Width = widths[i]; x += widths[i] + Gap; }
     }
 
-    // A segment with keyboard focus turns its domain's colour (no ring): it eases there and back (Motion.Fast), and a
-    // tap's focus leaves it as it is, so only someone moving by keyboard sees it.
+    // A selected segment turns its domain's colour (no ring): the open domain (FocusKey), however it was opened, and the
+    // segment with keyboard focus. It eases there and back (Motion.Fast); a tap's focus alone colours nothing.
     readonly Dictionary<string, double> _hiFrom = new(), _hiTo = new();
     double _kh = 1;
     readonly object _hiTween = new();
@@ -90,8 +90,16 @@ public sealed partial class BarView : Grid
         var key = at >= 0 && Segments is { } segs && at < segs.Count ? segs[at].Key : null;
         if (key == _hiKey) return;
         _hiKey = key;
+        Retint();
+    }
+
+    void Retint(bool snap = false)
+    {
         if (Segments is not { } all) return;
-        foreach (var n in all) { _hiFrom[n.Key] = HiOf(n.Key); _hiTo[n.Key] = n.Key == key ? 1 : 0; }
+        var open = FocusKey ?? "";
+        bool On(string k) => k == _hiKey || (open.Length > 0 && k == open);
+        foreach (var n in all) { _hiFrom[n.Key] = snap ? (On(n.Key) ? 1 : 0) : HiOf(n.Key); _hiTo[n.Key] = On(n.Key) ? 1 : 0; }
+        if (snap) { Motion.Stop(_hiTween); _kh = 1; Invalidate(); return; }
         Motion.Tween(_hiTween, Motion.Fast, Motion.Smooth, k => { _kh = k; Invalidate(); });
     }
 
@@ -149,6 +157,7 @@ public sealed partial class BarView : Grid
         var segs = Segments; if (segs == null) { Invalidate(); return; }
         var focus = FocusKey ?? "";
         foreach (var n in segs) { var now = snap ? (focus.Length > 0 && n.Key != focus ? 1 : 0) : DimOf(n.Key); _dimFrom[n.Key] = now; _dimTo[n.Key] = focus.Length > 0 && n.Key != focus ? 1 : 0; }
+        Retint(snap);
         if (snap) { _kd = 1; Invalidate(); return; }
         Motion.Tween(_dimTween, Motion.Normal, Motion.Smooth, k => { _kd = k; Invalidate(); });
     }
