@@ -149,7 +149,7 @@
                   <TextBlock Text="{x:Bind ViewModel.SheetScore, Mode=OneWay}" Style="{StaticResource DataLead}" VerticalAlignment="Bottom" Margin="0,0,0,7" />
                 </StackPanel>
               </StackPanel>
-              <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="-2,-2,-2,2" Command="{x:Bind ViewModel.CloseCommand}" AutomationProperties.Name="Close">
+              <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="-2,-2,-2,2" KeyboardAcceleratorPlacementMode="Hidden" Command="{x:Bind ViewModel.CloseCommand}" AutomationProperties.Name="Close">
                 <!-- Escape does what system Back does: closes the form, then the sheet -->
                 <Button.KeyboardAccelerators>
                   <KeyboardAccelerator Key="Escape" />

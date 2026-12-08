@@ -12,13 +12,16 @@ public sealed partial class HomeViewModel : ObservableObject
     readonly MaisonStore _store; readonly Clock _clock; readonly INavigator _nav; readonly IThemeService _theme;
     HomeScore _score = null!;
     Domain? _focus;
+    // the domain the sheet shows: it keeps the last one after the sheet closes, so the sheet slides away with its
+    // content instead of going blank for its exit (_focus is what is open; _shown is what is drawn)
+    Domain? _shown;
 
     public HomeViewModel(MaisonStore store, Clock clock, INavigator navigator, IThemeService theme)
     {
         _store = store; _clock = clock; _nav = navigator; _theme = theme;
         _store.Changed += (_, _) => Refresh();
 #if DEBUG
-        if (Enum.TryParse<Domain>(Environment.GetEnvironmentVariable("MAISON_FOCUS"), out var f)) _focus = f;
+        if (Enum.TryParse<Domain>(Environment.GetEnvironmentVariable("MAISON_FOCUS"), out var f)) _focus = _shown = f;
 #endif
         Refresh();
     }
@@ -100,13 +103,14 @@ public sealed partial class HomeViewModel : ObservableObject
     void Focus(string? domain)
     {
         _focus = Enum.TryParse<Domain>(domain, out var d) ? d : null; Form = null;
+        if (_focus != null) _shown = _focus;
         Refresh();
     }
     [RelayCommand] void Close() { if (Form != null) { Form = null; return; } _focus = null; Refresh(); }
 
-    DomainScore? Sheet => _focus is Domain f ? _score.Of(f) : null;
-    public string SheetKicker => _focus switch { Domain.Power => "ELECTRICITY", Domain.Bills => "MONEY OUT", Domain.Taxes => "SET ASIDE", Domain.Care => "UPKEEP", Domain.Projects => "IN PROGRESS", _ => "" };
-    public string SheetTitle => _focus?.ToString() ?? "";
+    DomainScore? Sheet => _shown is Domain f ? _score.Of(f) : null;
+    public string SheetKicker => _shown switch { Domain.Power => "ELECTRICITY", Domain.Bills => "MONEY OUT", Domain.Taxes => "SET ASIDE", Domain.Care => "UPKEEP", Domain.Projects => "IN PROGRESS", _ => "" };
+    public string SheetTitle => _shown?.ToString() ?? "";
     public string SheetScore => Sheet?.Score is double s ? Math.Round(s).ToString() : "";
     public string SheetCapped => Sheet is { Capped: true } ? $"held at {Scoring.MoneyCap}: a bill is overdue" : "";
     public string SheetEmpty => Sheet?.Empty ?? "";
@@ -122,7 +126,7 @@ public sealed partial class HomeViewModel : ObservableObject
         Save(S with { Counts = S.Counts.SetItem(d, next) });
     }
 
-    public string MetricBig => _focus switch
+    public string MetricBig => _shown switch
     {
         Domain.Power => S.Items.OfType<UsageItem>().FirstOrDefault() is { } u && Scoring.MonthlyUse(u, S.Items.OfType<MeterItem>().FirstOrDefault(), H.PowerSource, Today) is double m ? Words.Kwh(m) : "—",
         Domain.Bills => Words.Money(S.Items.OfType<BillItem>().Where(b => b.Domain == Domain.Bills && !b.Autopay && b.Due.DayNumber - Today.DayNumber <= 30 && !(b.PaidOn is DateOnly p && Today.DayNumber - p.DayNumber <= 25)).Sum(b => b.Amount)),
@@ -131,7 +135,7 @@ public sealed partial class HomeViewModel : ObservableObject
         Domain.Projects => S.Items.OfType<ProjectItem>().Count(p => !p.Finished).ToString(),
         _ => "",
     };
-    public string MetricCaption => _focus switch
+    public string MetricCaption => _shown switch
     {
         Domain.Power => S.Items.OfType<UsageItem>().FirstOrDefault() is { } u ? (MetricBig == "—" ? (H.PowerSource == PowerSource.Meter ? "a month, once you've logged two readings" : "a month") : $"a month · budget {Words.Kwh(u.BudgetKwh)}") + (H.PowerSource == PowerSource.Connected ? " · simulated Hydro-Québec data" : "") : "",
         Domain.Bills => "due in the next 30 days · " + Sheet!.Items.Count(i => i.Overdue) + " overdue",
@@ -242,8 +246,8 @@ public sealed partial class HomeViewModel : ObservableObject
     public bool IsEditing => Form != null;
     partial void OnFormChanged(FormViewModel? value) => OnPropertyChanged(nameof(IsEditing));
 
-    public string AddLabel => _focus switch { Domain.Bills => "Add a bill", Domain.Care => "Add a task", Domain.Projects => "Add a project", _ => "" };
-    public string PowerSwitchLabel => _focus == Domain.Power ? (H.PowerSource == PowerSource.Meter ? "Connect Hydro-Québec (simulated)" : "Read the meter instead") : "";
+    public string AddLabel => _shown switch { Domain.Bills => "Add a bill", Domain.Care => "Add a task", Domain.Projects => "Add a project", _ => "" };
+    public string PowerSwitchLabel => _shown == Domain.Power ? (H.PowerSource == PowerSource.Meter ? "Connect Hydro-Québec (simulated)" : "Read the meter instead") : "";
 
     [RelayCommand]
     void Add()
