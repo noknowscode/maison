@@ -61,8 +61,8 @@
   <Style x:Key="DataLarge" TargetType="TextBlock" BasedOn="{StaticResource Data}">
     <Setter Property="FontSize" Value="30" />
   </Style>
-  <!-- form field headers read like kickers -->
+  <!-- form field headers read like kickers; 8 to the field (SpaceRelated) -->
   <DataTemplate x:Key="FieldHeader">
-    <TextBlock Text="{Binding}" FontFamily="{StaticResource Mono}" FontSize="10" CharacterSpacing="100" Foreground="{ThemeResource MutedBrush}" Margin="0,0,0,4" />
+    <TextBlock Text="{Binding}" FontFamily="{StaticResource Mono}" FontSize="10" CharacterSpacing="100" Foreground="{ThemeResource MutedBrush}" Margin="0,0,0,8" />
   </DataTemplate>
 </ResourceDictionary>

@@ -74,7 +74,6 @@ public sealed partial class OnboardingViewModel : ObservableObject
     public bool IsEdit => _edit;
     public bool IsNight => _theme.IsDark;
     public bool ShowBackButton => !IsWelcome && !IsReveal;
-    public double PanelMaxHeight => IsType ? 380 : 330;
 
     [ObservableProperty] public partial string Name { get; set; }
     [ObservableProperty] public partial ImageSource? Photo { get; set; }

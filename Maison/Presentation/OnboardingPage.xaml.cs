@@ -17,6 +17,15 @@ public sealed partial class OnboardingPage : Page
             if (ViewModel != null) { ViewModel.PoolShown += OnPool; ViewModel.PropertyChanged += OnVm; _shown = ViewModel.Step; }
             Bindings.Update();
         };
+        SizeChanged += (_, e) => FitPanel(e.NewSize.Height);
+    }
+
+    // the option area keeps one height across the steps, so the island above never jumps between them, and that
+    // height follows the window: about four tenths of it (380 on a 915-tall phone), never under 240 or over 440
+    void FitPanel(double windowHeight)
+    {
+        var h = Math.Clamp(windowHeight * 0.415, 240, 440);
+        StepPanel.Height = h; RevealList.MaxHeight = h - 50;
     }
 
     // a pool sits behind the house, so switching it on swings the island round to show it

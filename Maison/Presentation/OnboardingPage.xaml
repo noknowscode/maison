@@ -35,7 +35,7 @@
       </Grid.RowDefinitions>
 
       <!-- top bar: back, step dashes, surprise me -->
-      <Grid Height="56" Padding="10,0">
+      <Grid Height="56" Padding="{StaticResource IconRowInset}">
         <Button Style="{StaticResource IconButton}" HorizontalAlignment="Left" Command="{x:Bind ViewModel.BackCommand}"
                 Visibility="{x:Bind m:Ui.Vis(ViewModel.ShowBackButton), Mode=OneWay}" AutomationProperties.Name="Back">
           <FontIcon Glyph="&#xE72B;" FontSize="16" />
@@ -58,11 +58,11 @@
       </Grid>
 
       <!-- step title -->
-      <StackPanel x:Name="StepTitle" Grid.Row="1" Padding="24,0,24,0" Spacing="6" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsBuilding), Mode=OneWay}">
+      <StackPanel x:Name="StepTitle" Grid.Row="1" Padding="20,4,20,0" Spacing="{StaticResource SpaceAttached}" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsBuilding), Mode=OneWay}">
         <TextBlock Text="{x:Bind m:Ui.Up(ViewModel.Kicker), Mode=OneWay}" Style="{StaticResource Kicker}" />
         <TextBlock Text="{x:Bind ViewModel.Title, Mode=OneWay}" Style="{StaticResource Lede}" />
       </StackPanel>
-      <StackPanel x:Name="RevealHead" Grid.Row="1" Padding="24,0,24,0" Spacing="6" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsReveal), Mode=OneWay}">
+      <StackPanel x:Name="RevealHead" Grid.Row="1" Padding="20,4,20,0" Spacing="{StaticResource SpaceAttached}" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsReveal), Mode=OneWay}">
         <TextBlock Text="YOUR HOME" Style="{StaticResource Kicker}" />
         <TextBlock Text="{x:Bind ViewModel.RevealTitle, Mode=OneWay}" Style="{StaticResource Display}" />
       </StackPanel>
@@ -73,7 +73,7 @@
                       Night="{x:Bind ViewModel.IsNight, Mode=OneWay}" FramePadding="20,8,20,20"
                       Visibility="{x:Bind m:Ui.Vis(ViewModel.ShowHouse), Mode=OneWay}"
                       AutomationProperties.Name="Your home. Drag to turn it." />
-        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,18,10">
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,20,12">
           <Grid Visibility="{x:Bind m:Ui.Vis(ViewModel.IsBuilding), Mode=OneWay}">
             <Border Padding="10,6" CornerRadius="14" Background="{ThemeResource CardBrush}" BorderBrush="{ThemeResource HairBrush}" BorderThickness="1"
                     Visibility="{Binding IsTurned, ElementName=Island, Converter={StaticResource NotVis}}">
@@ -85,10 +85,14 @@
         </StackPanel>
 
         <!-- start from a photo -->
-        <StackPanel Padding="24,0" Spacing="14" VerticalAlignment="Center" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsPhoto), Mode=OneWay}">
-          <TextBlock Text="FROM A PHOTO" Style="{StaticResource Kicker}" />
-          <TextBlock Text="A photo of the front of your home." Style="{StaticResource Lede}" />
-          <TextBlock Style="{StaticResource Say}" Text="Maison turns it into a first draft you can change. In this prototype it proposes a sample home; reading real photos comes later." />
+        <StackPanel Padding="{StaticResource PageInset}" Spacing="{StaticResource SpaceGroup}" VerticalAlignment="Center" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsPhoto), Mode=OneWay}">
+          <StackPanel Spacing="{StaticResource SpaceRelated}">
+            <StackPanel Spacing="{StaticResource SpaceAttached}">
+              <TextBlock Text="FROM A PHOTO" Style="{StaticResource Kicker}" />
+              <TextBlock Text="A photo of the front of your home." Style="{StaticResource Lede}" />
+            </StackPanel>
+            <TextBlock Style="{StaticResource Say}" Text="Maison turns it into a first draft you can change. In this prototype it proposes a sample home; reading real photos comes later." />
+          </StackPanel>
           <Border Height="200" CornerRadius="{StaticResource CardRadius}" Background="{ThemeResource FaintBrush}" BorderBrush="{ThemeResource HairBrush}" BorderThickness="1">
             <Grid>
               <Image Source="{x:Bind ViewModel.Photo, Mode=OneWay}" Stretch="UniformToFill" />
@@ -99,12 +103,12 @@
         </StackPanel>
 
         <!-- reading the photo -->
-        <StackPanel Padding="24,0" Spacing="16" VerticalAlignment="Center" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsScan), Mode=OneWay}">
+        <StackPanel Padding="{StaticResource PageInset}" Spacing="{StaticResource SpaceGroup}" VerticalAlignment="Center" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsScan), Mode=OneWay}">
           <ProgressRing IsActive="{x:Bind ViewModel.IsScan, Mode=OneWay}" Width="28" Height="28" HorizontalAlignment="Left" Foreground="{ThemeResource InkBrush}" />
           <TextBlock Text="Reading your photo" Style="{StaticResource Lede}" />
           <ItemsRepeater ItemsSource="{x:Bind ViewModel.PhotoChips}">
             <ItemsRepeater.Layout>
-              <UniformGridLayout MinItemWidth="120" MinColumnSpacing="8" MinRowSpacing="8" ItemsStretch="Fill" />
+              <UniformGridLayout MinItemWidth="120" MinColumnSpacing="{StaticResource SpaceRelated}" MinRowSpacing="{StaticResource SpaceRelated}" ItemsStretch="Fill" />
             </ItemsRepeater.Layout>
             <ItemsRepeater.ItemTemplate>
               <DataTemplate x:DataType="x:String">
@@ -118,36 +122,40 @@
       </Grid>
 
       <!-- the panel under the island -->
-      <Border Grid.Row="3" Background="{ThemeResource CardBrush}" CornerRadius="{StaticResource SheetRadius}" BorderBrush="{ThemeResource HairBrush}" BorderThickness="0,1,0,0" Padding="20,18,20,14">
+      <Border Grid.Row="3" Background="{ThemeResource CardBrush}" CornerRadius="{StaticResource SheetRadius}" BorderBrush="{ThemeResource HairBrush}" BorderThickness="0,1,0,0" Padding="20,20,20,16">
         <Grid>
           <!-- welcome -->
-          <StackPanel x:Name="WelcomePanel" Spacing="10" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsWelcome), Mode=OneWay}">
-            <TextBlock Text="Your home, kept well." Style="{StaticResource Display}" />
-            <TextBlock Style="{StaticResource Say}" Text="Build it in a minute. Maison works out what it needs: bills, taxes, upkeep and power, and shows how it's doing." Margin="0,0,0,8" />
-            <Button Style="{StaticResource InkButton}" HorizontalAlignment="Stretch" Command="{x:Bind ViewModel.StartCommand}" Content="Build my home" />
-            <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Stretch" Command="{x:Bind ViewModel.ToPhotoCommand}" Content="Start from a photo" />
+          <StackPanel x:Name="WelcomePanel" Spacing="{StaticResource SpaceGroup}" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsWelcome), Mode=OneWay}">
+            <StackPanel Spacing="{StaticResource SpaceRelated}">
+              <TextBlock Text="Your home, kept well." Style="{StaticResource Display}" />
+              <TextBlock Style="{StaticResource Say}" Text="Build it in a minute. Maison works out what it needs: bills, taxes, upkeep and power, and shows how it's doing." />
+            </StackPanel>
+            <StackPanel Spacing="{StaticResource SpaceRelated}">
+              <Button Style="{StaticResource InkButton}" HorizontalAlignment="Stretch" Command="{x:Bind ViewModel.StartCommand}" Content="Build my home" />
+              <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Stretch" Command="{x:Bind ViewModel.ToPhotoCommand}" Content="Start from a photo" />
+            </StackPanel>
           </StackPanel>
 
           <!-- photo -->
-          <StackPanel Spacing="10" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsPhoto), Mode=OneWay}">
+          <StackPanel Spacing="{StaticResource SpaceRelated}" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsPhoto), Mode=OneWay}">
             <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Stretch" Command="{x:Bind ViewModel.PickPhotoCommand}" Content="Choose a photo" />
             <Button Style="{StaticResource InkButton}" HorizontalAlignment="Stretch" Command="{x:Bind ViewModel.ReadPhotoCommand}" Content="Read it" IsEnabled="{x:Bind ViewModel.HasPhoto, Mode=OneWay}" />
           </StackPanel>
 
           <!-- building steps -->
-          <Grid Visibility="{x:Bind m:Ui.Vis(ViewModel.IsBuilding), Mode=OneWay}">
+          <Grid Visibility="{x:Bind m:Ui.Vis(ViewModel.IsBuilding), Mode=OneWay}" RowSpacing="{StaticResource SpaceItem}">
             <Grid.RowDefinitions>
               <RowDefinition Height="*" />
               <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <ScrollViewer x:Name="StepPanel" Height="380" VerticalScrollBarVisibility="Hidden">
-              <StackPanel Spacing="14" Padding="0,0,0,12">
+              <StackPanel Spacing="{StaticResource SpaceGroup}" Padding="0,0,0,24">
                 <Border HorizontalAlignment="Left" Padding="10,6" CornerRadius="12" Background="{ThemeResource WashBillsBrush}" Visibility="{x:Bind m:Ui.Vis(ViewModel.FromPhoto), Mode=OneWay}">
                   <TextBlock Text="FROM YOUR PHOTO · EDITABLE" Style="{StaticResource Kicker}" FontSize="9" />
                 </Border>
                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.Tiles, Mode=OneWay}" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsType), Mode=OneWay}">
                   <ItemsRepeater.Layout>
-                    <UniformGridLayout MinItemWidth="96" MinItemHeight="118" MinColumnSpacing="8" MinRowSpacing="8" ItemsStretch="Fill" MaximumRowsOrColumns="3" />
+                    <UniformGridLayout MinItemWidth="96" MinItemHeight="118" MinColumnSpacing="{StaticResource SpaceRelated}" MinRowSpacing="{StaticResource SpaceRelated}" ItemsStretch="Fill" MaximumRowsOrColumns="3" />
                   </ItemsRepeater.Layout>
                   <ItemsRepeater.ItemTemplate>
                     <DataTemplate x:DataType="m:TileView">
@@ -172,23 +180,23 @@
 
                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.Groups, Mode=OneWay}">
                   <ItemsRepeater.Layout>
-                    <StackLayout Spacing="16" />
+                    <StackLayout Spacing="{StaticResource SpaceGroup}" />
                   </ItemsRepeater.Layout>
                   <ItemsRepeater.ItemTemplate>
                     <DataTemplate x:DataType="m:GroupView">
-                      <StackPanel Spacing="8">
+                      <StackPanel Spacing="{StaticResource SpaceRelated}">
                         <TextBlock Text="{x:Bind m:Ui.Up(Label)}" Style="{StaticResource Kicker}" />
                         <ItemsRepeater ItemsSource="{x:Bind Options}" ItemTemplate="{StaticResource OptionChip}" Visibility="{x:Bind m:Ui.Vis(IsSeg)}">
                           <ItemsRepeater.Layout>
-                            <UniformGridLayout MinItemWidth="60" MinColumnSpacing="8" MinRowSpacing="8" ItemsStretch="Fill" MaximumRowsOrColumns="{x:Bind Columns}" />
+                            <UniformGridLayout MinItemWidth="60" MinColumnSpacing="{StaticResource SpaceRelated}" MinRowSpacing="{StaticResource SpaceRelated}" ItemsStretch="Fill" MaximumRowsOrColumns="{x:Bind Columns}" />
                           </ItemsRepeater.Layout>
                         </ItemsRepeater>
                         <ItemsRepeater ItemsSource="{x:Bind Options}" ItemTemplate="{StaticResource SwatchOption}" Visibility="{x:Bind m:Ui.Vis(IsSwatch)}">
                           <ItemsRepeater.Layout>
-                            <UniformGridLayout MinItemWidth="60" MinColumnSpacing="8" MinRowSpacing="8" ItemsStretch="Fill" MaximumRowsOrColumns="4" />
+                            <UniformGridLayout MinItemWidth="60" MinColumnSpacing="{StaticResource SpaceRelated}" MinRowSpacing="{StaticResource SpaceRelated}" ItemsStretch="Fill" MaximumRowsOrColumns="4" />
                           </ItemsRepeater.Layout>
                         </ItemsRepeater>
-                        <Grid ColumnSpacing="10" Visibility="{x:Bind m:Ui.Vis(IsStepper)}">
+                        <Grid ColumnSpacing="{StaticResource SpaceRelated}" Visibility="{x:Bind m:Ui.Vis(IsStepper)}">
                           <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
@@ -205,38 +213,46 @@
                 <TextBlock Text="{x:Bind ViewModel.LivingNote, Mode=OneWay}" Style="{StaticResource Say}" FontSize="15" Visibility="{x:Bind m:Ui.Has(ViewModel.LivingNote), Mode=OneWay}" />
               </StackPanel>
             </ScrollViewer>
+            <Border Height="28" VerticalAlignment="Bottom" IsHitTestVisible="False">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                  <GradientStop Offset="0" Color="{ThemeResource CardClearColor}" />
+                  <GradientStop Offset="1" Color="{ThemeResource CardColor}" />
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
             <Button Grid.Row="1" Style="{StaticResource InkButton}" HorizontalAlignment="Stretch" Command="{x:Bind ViewModel.NextCommand}" Content="{x:Bind ViewModel.NextLabel, Mode=OneWay}" />
           </Grid>
 
           <!-- reveal -->
-          <Grid x:Name="RevealPanel" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsReveal), Mode=OneWay}" RowSpacing="12">
+          <Grid x:Name="RevealPanel" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsReveal), Mode=OneWay}" RowSpacing="{StaticResource SpaceItem}">
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto" />
               <RowDefinition Height="*" />
               <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <TextBlock Text="{x:Bind ViewModel.RevealCount, Mode=OneWay}" Style="{StaticResource Body}" />
-            <ScrollViewer Grid.Row="1" MaxHeight="{x:Bind ViewModel.PanelMaxHeight, Mode=OneWay}" VerticalScrollBarVisibility="Hidden">
+            <ScrollViewer x:Name="RevealList" Grid.Row="1" MaxHeight="330" VerticalScrollBarVisibility="Hidden">
               <ItemsRepeater ItemsSource="{x:Bind ViewModel.Reveal, Mode=OneWay}">
                 <ItemsRepeater.Layout>
-                  <StackLayout Spacing="14" />
+                  <StackLayout Spacing="{StaticResource SpaceGroup}" />
                 </ItemsRepeater.Layout>
                 <ItemsRepeater.ItemTemplate>
                   <DataTemplate x:DataType="m:RevealGroup">
-                    <StackPanel Spacing="6">
+                    <StackPanel Spacing="{StaticResource SpaceRelated}">
                       <TextBlock Text="{x:Bind m:Ui.Up(Title)}" Style="{StaticResource Kicker}" />
                       <ItemsRepeater ItemsSource="{x:Bind Lines}">
                         <ItemsRepeater.Layout>
-                          <StackLayout Spacing="6" />
+                          <StackLayout Spacing="{StaticResource SpaceRelated}" />
                         </ItemsRepeater.Layout>
                         <ItemsRepeater.ItemTemplate>
                           <DataTemplate x:DataType="m:RevealLine">
-                            <Grid ColumnSpacing="10">
+                            <Grid ColumnSpacing="{StaticResource SpaceRelated}">
                               <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="104" />
                                 <ColumnDefinition Width="*" />
                               </Grid.ColumnDefinitions>
-                              <TextBlock Text="{x:Bind Part}" Style="{StaticResource Small}" FontSize="10" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" VerticalAlignment="Top" Margin="0,4,0,0" />
+                              <TextBlock Text="{x:Bind Part}" Style="{StaticResource Small}" FontSize="10" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" VerticalAlignment="Top" Margin="0,3,0,0" />
                               <StackPanel Grid.Column="1">
                                 <TextBlock Text="{x:Bind Name}" FontFamily="{StaticResource Serif}" FontSize="17" Foreground="{ThemeResource InkBrush}" />
                                 <TextBlock Text="{x:Bind Detail}" Style="{StaticResource Small}" FontSize="10" />

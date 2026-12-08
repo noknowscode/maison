@@ -26,16 +26,16 @@
       </Grid.RowDefinitions>
 
       <!-- header -->
-      <Grid Height="60" Padding="22,0,10,0" ColumnSpacing="2">
+      <Grid Height="56" Padding="{StaticResource IconRowInset}">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
-        <TextBlock Text="Maison" Style="{StaticResource Brand}" VerticalAlignment="Center" />
+        <TextBlock Text="Maison" Style="{StaticResource Brand}" VerticalAlignment="Center" Margin="14,0,0,0" />
         <!-- the date; in Debug builds only, tapping it previews the coming weeks (U1) -->
-        <Button Grid.Column="1" Style="{StaticResource QuietButton}" Padding="6,4" Margin="0,0,2,0" VerticalAlignment="Center"
+        <Button Grid.Column="1" Style="{StaticResource QuietButton}" Padding="6,4" VerticalAlignment="Center"
                 Command="{x:Bind ViewModel.LookAheadCommand}" IsHitTestVisible="{x:Bind ViewModel.CanLookAhead}" IsTabStop="{x:Bind ViewModel.CanLookAhead}"
                 AutomationProperties.Name="{x:Bind ViewModel.DateText, Mode=OneWay}">
           <TextBlock Text="{x:Bind ViewModel.DateText, Mode=OneWay}" Style="{StaticResource Kicker}" HorizontalAlignment="Right" />
@@ -49,10 +49,10 @@
       </Grid>
 
       <!-- lede and Home bar -->
-      <StackPanel Grid.Row="1" Padding="22,4,22,0" Spacing="6">
-        <Border Background="{ThemeResource InkBrush}" CornerRadius="{StaticResource CardRadius}" Padding="16,6,6,6" Margin="0,0,0,8"
+      <StackPanel Grid.Row="1" Padding="20,4,20,0" Spacing="{StaticResource SpaceGroup}">
+        <Border Background="{ThemeResource InkBrush}" CornerRadius="{StaticResource CardRadius}" Padding="16,6,6,6"
                 Visibility="{x:Bind m:Ui.Vis(ViewModel.Previewing), Mode=OneWay}">
-          <Grid ColumnSpacing="8">
+          <Grid ColumnSpacing="{StaticResource SpaceRelated}">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="*" />
               <ColumnDefinition Width="Auto" />
@@ -63,14 +63,15 @@
             </Button>
           </Grid>
         </Border>
-        <StackPanel x:Name="Lede" Spacing="6" Visibility="{x:Bind m:Ui.Not(ViewModel.IsFocused), Mode=OneWay}">
+        <StackPanel x:Name="Lede" Spacing="{StaticResource SpaceAttached}" Visibility="{x:Bind m:Ui.Not(ViewModel.IsFocused), Mode=OneWay}">
           <TextBlock Text="HOME HEALTH" Style="{StaticResource Kicker}" />
           <TextBlock Text="{x:Bind ViewModel.Headline, Mode=OneWay}" Style="{StaticResource Lede}" MaxLines="3" TextTrimming="WordEllipsis" />
         </StackPanel>
         <!-- the score and the bar glide when the headline above them collapses for a sheet (a FLIP in code-behind) -->
-        <StackPanel x:Name="BarBlock" Spacing="6">
-        <Grid Margin="0,12,0,0" AutomationProperties.Name="{x:Bind ViewModel.HomeAria, Mode=OneWay}">
-          <TextBlock Text="HOME" Style="{StaticResource Kicker}" VerticalAlignment="Bottom" />
+        <StackPanel x:Name="BarBlock" Spacing="{StaticResource SpaceRelated}">
+        <!-- label and score read as one line: bottom-aligned boxes, then the label nudged so the two baselines meet -->
+        <Grid AutomationProperties.Name="{x:Bind ViewModel.HomeAria, Mode=OneWay}">
+          <TextBlock Text="HOME" Style="{StaticResource Kicker}" VerticalAlignment="Bottom" Margin="0,0,0,2" />
           <TextBlock Text="{x:Bind ViewModel.ScoreText, Mode=OneWay}" Style="{StaticResource Data}" FontSize="16" HorizontalAlignment="Right" />
         </Grid>
         <c:BarView Height="22" Segments="{x:Bind ViewModel.HomeSegs, Mode=OneWay}" FocusKey="{x:Bind ViewModel.FocusKey, Mode=OneWay}"
@@ -85,31 +86,31 @@
                     BeaconCommand="{x:Bind ViewModel.FocusCommand}" FocusY="0.16" Night="{x:Bind ViewModel.IsNight, Mode=OneWay}" FramePadding="18,18,18,26"
                     AutomationProperties.Name="Your home. Tap a light to look closer; drag to turn." />
       <Button Grid.Row="2" Style="{StaticResource GhostButton}" MinHeight="32" Padding="12,6" FontSize="10" Content="RESET VIEW" Command="{Binding ResetCommand, ElementName=Island}"
-              HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,18,0" Visibility="{Binding IsTurned, ElementName=Island, Converter={StaticResource Vis}}" />
+              HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,20,0" Visibility="{Binding IsTurned, ElementName=Island, Converter={StaticResource Vis}}" />
 
       <!-- Next -->
-      <StackPanel Grid.Row="3" Padding="20,0,20,18" Spacing="12">
-        <Border Background="{ThemeResource CardBrush}" CornerRadius="{StaticResource CardRadius}" BorderBrush="{ThemeResource HairBrush}" BorderThickness="1" Padding="18,14"
+      <StackPanel Grid.Row="3" Padding="20,0,20,16" Spacing="{StaticResource SpaceItem}">
+        <Border Background="{ThemeResource CardBrush}" CornerRadius="{StaticResource CardRadius}" BorderBrush="{ThemeResource HairBrush}" BorderThickness="1" Padding="16,6,6,6"
                 Visibility="{x:Bind m:Ui.Has(ViewModel.Note), Mode=OneWay}">
-          <Grid ColumnSpacing="10">
+          <Grid ColumnSpacing="{StaticResource SpaceRelated}">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="*" />
               <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBlock Text="{x:Bind ViewModel.Note, Mode=OneWay}" Style="{StaticResource Small}" Foreground="{ThemeResource InkBrush}" VerticalAlignment="Center" />
-            <Button Grid.Column="1" Style="{StaticResource IconButton}" Width="36" Height="36" Command="{x:Bind ViewModel.DismissNoteCommand}" AutomationProperties.Name="Dismiss">
+            <TextBlock Text="{x:Bind ViewModel.Note, Mode=OneWay}" Style="{StaticResource Small}" Foreground="{ThemeResource InkBrush}" VerticalAlignment="Center" Margin="0,8" />
+            <Button Grid.Column="1" Style="{StaticResource IconButton}" VerticalAlignment="Top" Command="{x:Bind ViewModel.DismissNoteCommand}" AutomationProperties.Name="Dismiss">
               <FontIcon Glyph="&#xE711;" FontSize="12" />
             </Button>
           </Grid>
         </Border>
-        <Border x:Name="NextCard" Background="{ThemeResource CardBrush}" CornerRadius="22" BorderBrush="{ThemeResource HairBrush}" BorderThickness="1" Padding="20,16"
+        <Border x:Name="NextCard" Background="{ThemeResource CardBrush}" CornerRadius="22" BorderBrush="{ThemeResource HairBrush}" BorderThickness="1" Padding="{StaticResource CardInset}"
                 Visibility="{x:Bind m:Ui.Vis(ViewModel.HasNext), Mode=OneWay}">
-          <Grid ColumnSpacing="14">
+          <Grid ColumnSpacing="{StaticResource SpaceItem}">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="*" />
               <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <StackPanel Spacing="3" VerticalAlignment="Center">
+            <StackPanel Spacing="{StaticResource SpaceAttached}" VerticalAlignment="Center">
               <TextBlock Text="{x:Bind ViewModel.NextKicker, Mode=OneWay}" Style="{StaticResource Kicker}" />
               <TextBlock Text="{x:Bind ViewModel.NextName, Mode=OneWay}" Style="{StaticResource Body}" FontSize="22" MaxLines="2" />
               <TextBlock Text="{x:Bind ViewModel.NextStatus, Mode=OneWay}" Style="{StaticResource Small}" />
@@ -118,7 +119,7 @@
           </Grid>
         </Border>
         <TextBlock Text="Nothing needs you today." Style="{StaticResource Say}" HorizontalAlignment="Center" Visibility="{x:Bind m:Ui.Vis(ViewModel.ShowQuiet), Mode=OneWay}" />
-        <TextBlock Text="{x:Bind ViewModel.Hint, Mode=OneWay}" Style="{StaticResource Small}" HorizontalAlignment="Center" Margin="4,6"
+        <TextBlock Text="{x:Bind ViewModel.Hint, Mode=OneWay}" Style="{StaticResource Small}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,4,0,0"
                    Visibility="{x:Bind m:Ui.Not(ViewModel.IsFocused), Mode=OneWay}" />
       </StackPanel>
 
@@ -129,9 +130,11 @@
           <RowDefinition Height="0.63*" />
         </Grid.RowDefinitions>
         <Border Grid.Row="1" Background="{ThemeResource CardBrush}" CornerRadius="{StaticResource SheetRadius}" BorderBrush="{ThemeResource HairBrush}" BorderThickness="0,1,0,0">
-        <ScrollViewer VerticalScrollBarVisibility="Hidden" Padding="20,8,20,84">
-          <StackPanel Spacing="12">
-            <Border Width="38" Height="4" CornerRadius="2" Background="{ThemeResource HairBrush}" HorizontalAlignment="Center" Margin="0,2,0,2" />
+        <!-- bottom padding keeps the last row clear of the confirmation line, which floats over the sheet -->
+        <ScrollViewer VerticalScrollBarVisibility="Hidden" Padding="20,10,20,84">
+          <StackPanel Spacing="{StaticResource SpaceItem}">
+            <Border Width="38" Height="4" CornerRadius="2" Background="{ThemeResource HairBrush}" HorizontalAlignment="Center" />
+            <StackPanel Spacing="{StaticResource SpaceGroup}">
             <Grid>
               <StackPanel>
                 <TextBlock Text="{x:Bind ViewModel.SheetKicker, Mode=OneWay}" Style="{StaticResource Kicker}" />
@@ -140,14 +143,16 @@
                   <TextBlock Text="{x:Bind ViewModel.SheetScore, Mode=OneWay}" Style="{StaticResource Data}" FontSize="18" VerticalAlignment="Bottom" Margin="0,0,0,7" />
                 </StackPanel>
               </StackPanel>
-              <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{x:Bind ViewModel.CloseCommand}" AutomationProperties.Name="Close">
+              <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,4" Command="{x:Bind ViewModel.CloseCommand}" AutomationProperties.Name="Close">
                 <FontIcon Glyph="&#xE711;" FontSize="14" />
               </Button>
             </Grid>
 
             <!-- the domain view: bar, counts, say, metric, rows -->
-            <StackPanel Spacing="12" Visibility="{x:Bind m:Ui.Not(ViewModel.IsEditing), Mode=OneWay}">
-              <Grid ColumnSpacing="12">
+            <StackPanel Spacing="{StaticResource SpaceGroup}" Visibility="{x:Bind m:Ui.Not(ViewModel.IsEditing), Mode=OneWay}">
+              <!-- the domain's state: its bar, what holds it back and the plain-words line, read together -->
+              <StackPanel Spacing="{StaticResource SpaceRelated}">
+              <Grid ColumnSpacing="{StaticResource SpaceItem}">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="*" />
                   <ColumnDefinition Width="Auto" />
@@ -160,6 +165,7 @@
               <TextBlock Text="{x:Bind ViewModel.SheetCapped, Mode=OneWay}" Style="{StaticResource Small}" Visibility="{x:Bind m:Ui.Has(ViewModel.SheetCapped), Mode=OneWay}" />
               <TextBlock Text="{x:Bind ViewModel.Say, Mode=OneWay}" Style="{StaticResource Say}" Visibility="{x:Bind m:Ui.Has(ViewModel.Say), Mode=OneWay}" />
               <TextBlock Text="{x:Bind ViewModel.SheetEmpty, Mode=OneWay}" Style="{StaticResource Say}" Visibility="{x:Bind m:Ui.Has(ViewModel.SheetEmpty), Mode=OneWay}" />
+              </StackPanel>
 
               <Grid>
                 <Border CornerRadius="{StaticResource CardRadius}" Background="{ThemeResource WashPowerBrush}" Visibility="{x:Bind m:Ui.Is(ViewModel.SheetTitle, 'Power'), Mode=OneWay}" />
@@ -167,7 +173,7 @@
                 <Border CornerRadius="{StaticResource CardRadius}" Background="{ThemeResource WashTaxesBrush}" Visibility="{x:Bind m:Ui.Is(ViewModel.SheetTitle, 'Taxes'), Mode=OneWay}" />
                 <Border CornerRadius="{StaticResource CardRadius}" Background="{ThemeResource WashCareBrush}" Visibility="{x:Bind m:Ui.Is(ViewModel.SheetTitle, 'Care'), Mode=OneWay}" />
                 <Border CornerRadius="{StaticResource CardRadius}" Background="{ThemeResource WashProjectsBrush}" Visibility="{x:Bind m:Ui.Is(ViewModel.SheetTitle, 'Projects'), Mode=OneWay}" />
-                <StackPanel Padding="18,14" Spacing="4">
+                <StackPanel Padding="{StaticResource CardInset}" Spacing="{StaticResource SpaceAttached}">
                   <TextBlock Text="{x:Bind ViewModel.MetricBig, Mode=OneWay}" Style="{StaticResource DataLarge}" />
                   <TextBlock Text="{x:Bind ViewModel.MetricCaption, Mode=OneWay}" Style="{StaticResource Small}" Foreground="{ThemeResource InkBrush}" />
                 </StackPanel>
@@ -179,37 +185,39 @@
                 </ItemsRepeater.Layout>
                 <ItemsRepeater.ItemTemplate>
                   <DataTemplate x:DataType="m:RowView">
-                    <Grid Padding="0,12" ColumnSpacing="12" BorderBrush="{ThemeResource FaintBrush}" BorderThickness="0,0,0,1" AutomationProperties.Name="{x:Bind Aria}">
+                    <Grid Padding="0,12" ColumnSpacing="{StaticResource SpaceItem}" BorderBrush="{ThemeResource FaintBrush}" BorderThickness="0,0,0,1" AutomationProperties.Name="{x:Bind Aria}">
                       <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                       </Grid.ColumnDefinitions>
-                      <StackPanel Spacing="3">
+                      <StackPanel Spacing="2">
                         <Button Style="{StaticResource NameButton}" Command="{x:Bind Edit}" AutomationProperties.Name="{x:Bind Name}">
                           <TextBlock Text="{x:Bind Name}" TextWrapping="Wrap" Style="{StaticResource Body}" FontSize="19" />
                         </Button>
                         <TextBlock Text="{x:Bind Status}" Style="{StaticResource Small}" />
                         <TextBlock Text="{x:Bind Counts}" Style="{StaticResource Small}" FontSize="10" Opacity="0.8" />
                         <ProgressBar Value="{x:Bind Progress}" Maximum="1" Height="3" MinHeight="3" Foreground="{ThemeResource InkBrush}" Background="{ThemeResource TrackBrush}"
-                                     Margin="0,4,0,0" MaxWidth="240" HorizontalAlignment="Left" Width="240" Visibility="{x:Bind m:Ui.Pos(Progress)}" />
+                                     Margin="0,6,0,0" HorizontalAlignment="Stretch" Visibility="{x:Bind m:Ui.Pos(Progress)}" />
                       </StackPanel>
                       <!-- the filled action only on a row that needs you; the rest stay quiet (L1) -->
-                      <Button Grid.Column="1" Style="{StaticResource InkButton}" MinWidth="88" Padding="14,11" Command="{x:Bind Act}" Content="{x:Bind Action}"
-                              VerticalAlignment="Center" Visibility="{x:Bind m:Ui.Vis(ShowInk)}" />
+                      <Button Grid.Column="1" Style="{StaticResource InkButton}" MinWidth="88" MinHeight="44" Padding="14,11" Command="{x:Bind Act}" Content="{x:Bind Action}"
+                              VerticalAlignment="Top" Visibility="{x:Bind m:Ui.Vis(ShowInk)}" />
                       <Button Grid.Column="1" Style="{StaticResource GhostButton}" MinWidth="88" Padding="14,11" Command="{x:Bind Act}" Content="{x:Bind Action}"
-                              VerticalAlignment="Center" Visibility="{x:Bind m:Ui.Vis(ShowGhost)}" />
+                              VerticalAlignment="Top" Visibility="{x:Bind m:Ui.Vis(ShowGhost)}" />
                     </Grid>
                   </DataTemplate>
                 </ItemsRepeater.ItemTemplate>
               </ItemsRepeater>
 
+              <StackPanel Spacing="{StaticResource SpaceRelated}">
               <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Stretch" Command="{x:Bind ViewModel.AddCommand}" Content="{x:Bind ViewModel.AddLabel, Mode=OneWay}"
                       Visibility="{x:Bind m:Ui.Has(ViewModel.AddLabel), Mode=OneWay}" />
               <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Stretch" Command="{x:Bind ViewModel.SwitchPowerCommand}" Content="{x:Bind ViewModel.PowerSwitchLabel, Mode=OneWay}"
                       Visibility="{x:Bind m:Ui.Has(ViewModel.PowerSwitchLabel), Mode=OneWay}" IsEnabled="{x:Bind m:Ui.Neg(ViewModel.Connecting), Mode=OneWay}" />
-              <StackPanel Orientation="Horizontal" Spacing="10" Visibility="{x:Bind m:Ui.Vis(ViewModel.Connecting), Mode=OneWay}">
+              <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceRelated}" Visibility="{x:Bind m:Ui.Vis(ViewModel.Connecting), Mode=OneWay}">
                 <ProgressRing IsActive="{x:Bind ViewModel.Connecting, Mode=OneWay}" Width="18" Height="18" Foreground="{ThemeResource InkBrush}" />
                 <TextBlock Text="Reading 30 days of use (simulated)" Style="{StaticResource Small}" VerticalAlignment="Center" />
+              </StackPanel>
               </StackPanel>
             </StackPanel>
 
@@ -295,15 +303,16 @@
               <Button Style="{StaticResource QuietButton}" HorizontalAlignment="Center" Padding="12,10" Command="{x:Bind ViewModel.Form.DeleteCommand, Mode=OneWay}" Content="{x:Bind ViewModel.Form.DeleteLabel, Mode=OneWay}"
                       Visibility="{x:Bind m:Ui.Vis(ViewModel.Form.CanDelete), Mode=OneWay}" />
             </StackPanel>
+            </StackPanel>
           </StackPanel>
         </ScrollViewer>
         </Border>
       </Grid>
 
       <!-- the confirmation line: what moved, with Undo for five seconds (S1); above the sheet -->
-      <Border x:Name="ToastBox" Grid.RowSpan="4" VerticalAlignment="Bottom" Margin="16,0,16,16" Padding="18,4,4,4" MinHeight="52" CornerRadius="{StaticResource CardRadius}"
+      <Border x:Name="ToastBox" Grid.RowSpan="4" VerticalAlignment="Bottom" Margin="20,0,20,16" Padding="16,4,4,4" MinHeight="52" CornerRadius="{StaticResource CardRadius}"
               Background="{ThemeResource InkBrush}" Visibility="Collapsed">
-        <Grid ColumnSpacing="8">
+        <Grid ColumnSpacing="{StaticResource SpaceRelated}">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />

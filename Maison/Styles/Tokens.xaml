@@ -5,6 +5,7 @@
     <ResourceDictionary x:Key="Light">
       <Color x:Key="PaperColor">#F5F0EC</Color>
       <Color x:Key="CardColor">#FBF8F5</Color>
+      <Color x:Key="CardClearColor">#00FBF8F5</Color>
       <Color x:Key="InkColor">#1F1F1E</Color>
       <Color x:Key="MutedColor">#625C56</Color>
       <Color x:Key="HairColor">#291F1F1E</Color>
@@ -29,6 +30,7 @@
     <ResourceDictionary x:Key="Dark">
       <Color x:Key="PaperColor">#1B1A19</Color>
       <Color x:Key="CardColor">#252422</Color>
+      <Color x:Key="CardClearColor">#00252422</Color>
       <Color x:Key="InkColor">#EDE7E1</Color>
       <Color x:Key="MutedColor">#B3ACA4</Color>
       <Color x:Key="HairColor">#2EEDE7E1</Color>
@@ -56,4 +58,18 @@
   <CornerRadius x:Key="SheetRadius">26,26,0,0</CornerRadius>
   <CornerRadius x:Key="ButtonRadius">12</CornerRadius>
   <x:Double x:Key="PageMaxWidth">480</x:Double>
+
+  <!-- Spacing: a 4-based scale, named for the relationship each distance expresses. A distance gets smaller the
+       closer two things belong: attached < related < item < group < section. Parents own the gaps between their
+       children (Spacing), so a child never adds a margin of its own to reach its neighbour. -->
+  <x:Double x:Key="SpaceAttached">4</x:Double>   <!-- one statement in two lines: kicker to title, name to status -->
+  <x:Double x:Key="SpaceRelated">8</x:Double>    <!-- a label to its control, chips in a set, a pair of buttons -->
+  <x:Double x:Key="SpaceItem">12</x:Double>      <!-- one row or line item to the next -->
+  <x:Double x:Key="SpaceGroup">20</x:Double>     <!-- one field group, card or block of content to the next -->
+  <x:Double x:Key="SpaceSection">32</x:Double>   <!-- a boundary between parts of a page -->
+  <!-- The page keyline: every page's text, controls and cards start and end 20 from the edge. Icon buttons are
+       44 wide around a 15-16 glyph, so their rows pad 6 to put the visible glyph, not the target, on the keyline. -->
+  <Thickness x:Key="PageInset">20,0,20,0</Thickness>
+  <Thickness x:Key="IconRowInset">6,0,6,0</Thickness>
+  <Thickness x:Key="CardInset">16,14,16,14</Thickness>
 </ResourceDictionary>
