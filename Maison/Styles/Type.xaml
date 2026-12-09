@@ -113,6 +113,12 @@
   <x:Double x:Key="FieldTextSmall">16</x:Double>
 
   <!-- form field headers read like kickers; 8 to the field (SpaceRelated) -->
+  <!-- a field's error, right-aligned in its label row so it sits by the field and moves nothing -->
+  <Style x:Key="FieldError" TargetType="TextBlock" BasedOn="{StaticResource Small}">
+    <Setter Property="Foreground" Value="{ThemeResource InkBrush}" />
+    <Setter Property="TextAlignment" Value="Right" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+  </Style>
   <DataTemplate x:Key="FieldHeader">
     <TextBlock Text="{Binding}" Style="{StaticResource Kicker}" Margin="0,0,0,8" />
   </DataTemplate>

@@ -56,6 +56,8 @@ public static class Ui
     public static double DotOn(int step, int i) => i <= step ? 1 : 0.22;
     public static string Up(string s) => s.ToUpperInvariant();
     public static Visibility Pos(double v) => v > 0 ? Visibility.Visible : Visibility.Collapsed;
+    /// <summary>A label's margin to sit just under a line drawn at y, on the 20 pt keylines.</summary>
+    public static Thickness Below(double y) => new(20, y + 4, 20, 0);
     public static bool Neg(bool v) => !v;
     public static Brush FromSk(SkiaSharp.SKColor c) => new SolidColorBrush(Windows.UI.Color.FromArgb(c.Alpha, c.Red, c.Green, c.Blue));
 

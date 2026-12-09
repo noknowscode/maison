@@ -21,6 +21,8 @@
       <SolidColorBrush x:Key="TrackBrush" Color="#141F1F1E" />
       <SolidColorBrush x:Key="FaintBrush" Color="#171F1F1E" />
       <SolidColorBrush x:Key="OnInkBrush" Color="#F5F0EC" />
+      <!-- a focused field outlines in ink, as a chosen tile does, in place of the system accent -->
+      <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#1F1F1E" />
       <SolidColorBrush x:Key="WashPowerBrush" Color="#EFE4BF" />
       <SolidColorBrush x:Key="WashBillsBrush" Color="#DAE2E9" />
       <SolidColorBrush x:Key="WashTaxesBrush" Color="#E2DEE7" />
@@ -46,6 +48,7 @@
       <SolidColorBrush x:Key="TrackBrush" Color="#1AEDE7E1" />
       <SolidColorBrush x:Key="FaintBrush" Color="#14EDE7E1" />
       <SolidColorBrush x:Key="OnInkBrush" Color="#1B1A19" />
+      <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#EDE7E1" />
       <SolidColorBrush x:Key="WashPowerBrush" Color="#4D4534" />
       <SolidColorBrush x:Key="WashBillsBrush" Color="#343D45" />
       <SolidColorBrush x:Key="WashTaxesBrush" Color="#3D3A44" />
@@ -57,6 +60,7 @@
   <CornerRadius x:Key="CardRadius">16</CornerRadius>
   <CornerRadius x:Key="SheetRadius">26,26,0,0</CornerRadius>
   <CornerRadius x:Key="ButtonRadius">12</CornerRadius>
+  <CornerRadius x:Key="PillRadius">15</CornerRadius>   <!-- the 30 pt pill labels over the island: half their height -->
   <x:Double x:Key="PageMaxWidth">480</x:Double>
 
   <!-- Spacing: a 4-based scale, named for the relationship each distance expresses. A distance gets smaller the

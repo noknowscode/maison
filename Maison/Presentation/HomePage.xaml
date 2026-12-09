@@ -89,6 +89,11 @@
                     AutomationProperties.Name="Your home. Tap a light to look closer; drag to turn." />
       <Button Grid.Row="2" Style="{StaticResource PillButton}" Content="RESET VIEW" Command="{Binding ResetCommand, ElementName=Island}"
               HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,20,0" Visibility="{Binding IsTurned, ElementName=Island, Converter={StaticResource Vis}}" />
+      <!-- the hint sits on the island it describes, as DRAG TO TURN does in onboarding -->
+      <Grid Grid.Row="2" IsHitTestVisible="False" Visibility="{x:Bind m:Ui.Pos(Island.GroundBottom), Mode=OneWay}">
+        <TextBlock x:Name="HintText" Text="{x:Bind ViewModel.Hint, Mode=OneWay}" Style="{StaticResource Small}" HorizontalAlignment="Center" VerticalAlignment="Top" TextAlignment="Center"
+                   Margin="{x:Bind m:Ui.Below(Island.GroundBottom), Mode=OneWay}" Visibility="{x:Bind m:Ui.Not(ViewModel.IsFocused), Mode=OneWay}" />
+      </Grid>
 
       <!-- Next -->
       <StackPanel x:Name="NextBlock" Grid.Row="3" Padding="20,0,20,16" Spacing="{StaticResource SpaceItem}">
@@ -123,8 +128,6 @@
           </Grid>
         </Border>
         <TextBlock Text="Nothing needs you today." Style="{StaticResource Say}" HorizontalAlignment="Center" Visibility="{x:Bind m:Ui.Vis(ViewModel.ShowQuiet), Mode=OneWay}" />
-        <TextBlock x:Name="HintText" Text="{x:Bind ViewModel.Hint, Mode=OneWay}" Style="{StaticResource Small}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,4,0,0"
-                   Visibility="{x:Bind m:Ui.Not(ViewModel.IsFocused), Mode=OneWay}" />
       </StackPanel>
 
       <!-- the domain sheet; shown and hidden from code-behind so it can slide in and out -->
@@ -149,7 +152,8 @@
                   <TextBlock Text="{x:Bind ViewModel.SheetScore, Mode=OneWay}" Style="{StaticResource DataLead}" VerticalAlignment="Bottom" Margin="0,0,0,7" />
                 </StackPanel>
               </StackPanel>
-              <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="-2,-2,-2,2" KeyboardAcceleratorPlacementMode="Hidden" Command="{x:Bind ViewModel.CloseCommand}" AutomationProperties.Name="Close">
+              <!-- -19 on the right puts the glyph on the 20 pt keyline, where the header's icons sit (measured 391.5 vs 391) -->
+              <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="-2,-2,-19,2" KeyboardAcceleratorPlacementMode="Hidden" Command="{x:Bind ViewModel.CloseCommand}" AutomationProperties.Name="Close">
                 <!-- Escape does what system Back does: closes the form, then the sheet -->
                 <Button.KeyboardAccelerators>
                   <KeyboardAccelerator Key="Escape" />
@@ -229,77 +233,124 @@
             </StackPanel>
 
             <!-- the form -->
-            <StackPanel Spacing="12" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsEditing), Mode=OneWay}">
+            <!-- groups stack at SpaceGroup; a label and its control, at SpaceRelated, are one group -->
+            <StackPanel Spacing="{StaticResource SpaceGroup}" Visibility="{x:Bind m:Ui.Vis(ViewModel.IsEditing), Mode=OneWay}">
               <TextBlock Text="{x:Bind ViewModel.Form.Title, Mode=OneWay}" Style="{StaticResource Title}" />
-              <TextBox HeaderTemplate="{StaticResource FieldHeader}" Header="NAME" Text="{x:Bind ViewModel.Form.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource Serif}" FontSize="{StaticResource FieldText}"
-                       Visibility="{x:Bind m:Ui.Vis(ViewModel.Form.HasName), Mode=OneWay}" />
-              <TextBox HeaderTemplate="{StaticResource FieldHeader}" Header="{x:Bind ViewModel.Form.AmountLabel, Mode=OneWay}" Text="{x:Bind ViewModel.Form.Amount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" InputScope="Number"
-                       FontFamily="{StaticResource MonoMedium}" FontSize="{StaticResource FieldTextSmall}" PlaceholderText="0" Visibility="{x:Bind m:Ui.Vis(ViewModel.Form.HasAmount), Mode=OneWay}" />
-              <TextBox HeaderTemplate="{StaticResource FieldHeader}" Header="{x:Bind ViewModel.Form.KwhLabel, Mode=OneWay}" Text="{x:Bind ViewModel.Form.Kwh, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" InputScope="Number"
-                       FontFamily="{StaticResource MonoMedium}" FontSize="{StaticResource FieldTextSmall}" PlaceholderText="0" Visibility="{x:Bind m:Ui.Vis(ViewModel.Form.HasKwh), Mode=OneWay}" />
+              <StackPanel Spacing="{StaticResource SpaceRelated}" Visibility="{x:Bind m:Ui.Vis(ViewModel.Form.HasName), Mode=OneWay}">
+                <Grid ColumnSpacing="{StaticResource SpaceItem}">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="NAME" Style="{StaticResource Kicker}" VerticalAlignment="Bottom" />
+                  <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Form.NameError, Mode=OneWay}" Style="{StaticResource FieldError}" AutomationProperties.LiveSetting="Assertive" />
+                </Grid>
+                <TextBox Style="{StaticResource Field}" AutomationProperties.Name="Name" Text="{x:Bind ViewModel.Form.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource Serif}" FontSize="{StaticResource FieldText}" />
+              </StackPanel>
+              <StackPanel Spacing="{StaticResource SpaceRelated}" Visibility="{x:Bind m:Ui.Vis(ViewModel.Form.HasAmount), Mode=OneWay}">
+                <Grid ColumnSpacing="{StaticResource SpaceItem}">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{x:Bind ViewModel.Form.AmountLabel, Mode=OneWay}" Style="{StaticResource Kicker}" VerticalAlignment="Bottom" />
+                  <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Form.ValueError, Mode=OneWay}" Style="{StaticResource FieldError}" AutomationProperties.LiveSetting="Assertive" />
+                </Grid>
+                <TextBox Style="{StaticResource Field}" AutomationProperties.Name="{x:Bind ViewModel.Form.AmountLabel, Mode=OneWay}" Text="{x:Bind ViewModel.Form.Amount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" InputScope="Number"
+                         FontFamily="{StaticResource MonoMedium}" FontSize="{StaticResource FieldTextSmall}" PlaceholderText="0" />
+              </StackPanel>
+              <StackPanel Spacing="{StaticResource SpaceRelated}" Visibility="{x:Bind m:Ui.Vis(ViewModel.Form.HasKwh), Mode=OneWay}">
+                <Grid ColumnSpacing="{StaticResource SpaceItem}">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{x:Bind ViewModel.Form.KwhLabel, Mode=OneWay}" Style="{StaticResource Kicker}" VerticalAlignment="Bottom" />
+                  <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Form.ValueError, Mode=OneWay}" Style="{StaticResource FieldError}" AutomationProperties.LiveSetting="Assertive" />
+                </Grid>
+                <TextBox Style="{StaticResource Field}" AutomationProperties.Name="{x:Bind ViewModel.Form.KwhLabel, Mode=OneWay}" Text="{x:Bind ViewModel.Form.Kwh, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" InputScope="Number"
+                         FontFamily="{StaticResource MonoMedium}" FontSize="{StaticResource FieldTextSmall}" PlaceholderText="0" />
+              </StackPanel>
 
-              <StackPanel Spacing="10" Visibility="{x:Bind m:Ui.Vis(ViewModel.Form.IsBill), Mode=OneWay}">
-                <CalendarDatePicker HeaderTemplate="{StaticResource FieldHeader}" Header="NEXT DUE" Date="{x:Bind ViewModel.Form.Due, Mode=TwoWay}" HorizontalAlignment="Stretch" />
-                <TextBlock Text="REPEATS" Style="{StaticResource Kicker}" />
-                <ItemsRepeater ItemsSource="{x:Bind ViewModel.Form.BillEveryOptions, Mode=OneWay}" ItemTemplate="{StaticResource FormChip}">
-                  <ItemsRepeater.Layout><UniformGridLayout MinItemWidth="60" MinColumnSpacing="8" ItemsStretch="Fill" MaximumRowsOrColumns="3" /></ItemsRepeater.Layout>
-                </ItemsRepeater>
+              <StackPanel Spacing="{StaticResource SpaceGroup}" Visibility="{x:Bind m:Ui.Vis(ViewModel.Form.IsBill), Mode=OneWay}">
+                <!-- the label sits above the box, like every other field: the picker's own Header draws inside its border -->
+                <StackPanel Spacing="{StaticResource SpaceRelated}">
+                  <TextBlock Text="NEXT DUE" Style="{StaticResource Kicker}" />
+                  <CalendarDatePicker Date="{x:Bind ViewModel.Form.Due, Mode=TwoWay}" HorizontalAlignment="Stretch" MinHeight="44" CornerRadius="{StaticResource ButtonRadius}"
+                                      AutomationProperties.Name="Next due" />
+                </StackPanel>
+                <StackPanel Spacing="{StaticResource SpaceRelated}">
+                  <TextBlock Text="REPEATS" Style="{StaticResource Kicker}" />
+                  <ItemsRepeater ItemsSource="{x:Bind ViewModel.Form.BillEveryOptions, Mode=OneWay}" ItemTemplate="{StaticResource FormChip}">
+                    <ItemsRepeater.Layout><UniformGridLayout MinItemWidth="60" MinColumnSpacing="{StaticResource SpaceRelated}" ItemsStretch="Fill" MaximumRowsOrColumns="3" /></ItemsRepeater.Layout>
+                  </ItemsRepeater>
+                </StackPanel>
                 <ToggleSwitch HeaderTemplate="{StaticResource FieldHeader}" Header="ON AUTOPAY" IsOn="{x:Bind ViewModel.Form.Autopay, Mode=TwoWay}" />
               </StackPanel>
 
-              <StackPanel Spacing="10" Visibility="{x:Bind m:Ui.Vis(ViewModel.Form.IsCare), Mode=OneWay}">
-                <TextBlock Text="EVERY" Style="{StaticResource Kicker}" />
-                <ItemsRepeater ItemsSource="{x:Bind ViewModel.Form.EveryOptions, Mode=OneWay}" ItemTemplate="{StaticResource FormChip}">
-                  <ItemsRepeater.Layout><UniformGridLayout MinItemWidth="50" MinColumnSpacing="6" ItemsStretch="Fill" MaximumRowsOrColumns="5" /></ItemsRepeater.Layout>
-                </ItemsRepeater>
-                <TextBlock Text="IF IT'S MISSED" Style="{StaticResource Kicker}" />
-                <ItemsRepeater ItemsSource="{x:Bind ViewModel.Form.StakesOptions, Mode=OneWay}" ItemTemplate="{StaticResource FormChip}">
-                  <ItemsRepeater.Layout><UniformGridLayout MinItemWidth="60" MinColumnSpacing="8" ItemsStretch="Fill" MaximumRowsOrColumns="3" /></ItemsRepeater.Layout>
-                </ItemsRepeater>
-                <TextBlock Text="{x:Bind ViewModel.Form.StakesNote, Mode=OneWay}" Style="{StaticResource Small}" />
+              <StackPanel Spacing="{StaticResource SpaceGroup}" Visibility="{x:Bind m:Ui.Vis(ViewModel.Form.IsCare), Mode=OneWay}">
+                <StackPanel Spacing="{StaticResource SpaceRelated}">
+                  <TextBlock Text="EVERY" Style="{StaticResource Kicker}" />
+                  <ItemsRepeater ItemsSource="{x:Bind ViewModel.Form.EveryOptions, Mode=OneWay}" ItemTemplate="{StaticResource FormChip}">
+                    <ItemsRepeater.Layout><UniformGridLayout MinItemWidth="50" MinColumnSpacing="{StaticResource SpaceRelated}" ItemsStretch="Fill" MaximumRowsOrColumns="5" /></ItemsRepeater.Layout>
+                  </ItemsRepeater>
+                </StackPanel>
+                <StackPanel Spacing="{StaticResource SpaceRelated}">
+                  <TextBlock Text="IF IT'S MISSED" Style="{StaticResource Kicker}" />
+                  <ItemsRepeater ItemsSource="{x:Bind ViewModel.Form.StakesOptions, Mode=OneWay}" ItemTemplate="{StaticResource FormChip}">
+                    <ItemsRepeater.Layout><UniformGridLayout MinItemWidth="60" MinColumnSpacing="{StaticResource SpaceRelated}" ItemsStretch="Fill" MaximumRowsOrColumns="3" /></ItemsRepeater.Layout>
+                  </ItemsRepeater>
+                  <TextBlock Text="{x:Bind ViewModel.Form.StakesNote, Mode=OneWay}" Style="{StaticResource Small}" />
+                </StackPanel>
               </StackPanel>
 
-              <StackPanel Spacing="10" Visibility="{x:Bind m:Ui.Vis(ViewModel.Form.IsProject), Mode=OneWay}">
-                <TextBlock Text="HOW BIG IS IT?" Style="{StaticResource Kicker}" />
-                <ItemsRepeater ItemsSource="{x:Bind ViewModel.Form.SizeOptions, Mode=OneWay}" ItemTemplate="{StaticResource FormChip}">
-                  <ItemsRepeater.Layout><UniformGridLayout MinItemWidth="60" MinColumnSpacing="8" ItemsStretch="Fill" MaximumRowsOrColumns="3" /></ItemsRepeater.Layout>
-                </ItemsRepeater>
-                <TextBlock Text="{x:Bind ViewModel.Form.SizeNote, Mode=OneWay}" Style="{StaticResource Small}" />
-                <TextBlock Text="FINISH BY" Style="{StaticResource Kicker}" />
-                <ItemsRepeater ItemsSource="{x:Bind ViewModel.Form.TargetOptions, Mode=OneWay}" ItemTemplate="{StaticResource FormChip}">
-                  <ItemsRepeater.Layout><UniformGridLayout MinItemWidth="70" MinColumnSpacing="8" MinRowSpacing="8" ItemsStretch="Fill" MaximumRowsOrColumns="3" /></ItemsRepeater.Layout>
-                </ItemsRepeater>
-                <TextBlock Text="STEPS" Style="{StaticResource Kicker}" />
-                <ItemsRepeater ItemsSource="{x:Bind ViewModel.Form.Steps, Mode=OneWay}">
-                  <ItemsRepeater.Layout><StackLayout Spacing="6" /></ItemsRepeater.Layout>
-                  <ItemsRepeater.ItemTemplate>
-                    <DataTemplate x:DataType="p:StepEdit">
-                      <Grid ColumnSpacing="8">
-                        <Grid.ColumnDefinitions>
-                          <ColumnDefinition Width="*" />
-                          <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBox Text="{x:Bind Text, Mode=TwoWay}" FontFamily="{StaticResource Serif}" FontSize="{StaticResource FieldTextSmall}" />
-                        <Button Grid.Column="1" Style="{StaticResource IconButton}" Command="{x:Bind Remove}" AutomationProperties.Name="Remove step">
-                          <FontIcon Glyph="&#xE711;" FontSize="{StaticResource IconInline}" />
-                        </Button>
-                      </Grid>
-                    </DataTemplate>
-                  </ItemsRepeater.ItemTemplate>
-                </ItemsRepeater>
-                <Grid ColumnSpacing="8">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                  </Grid.ColumnDefinitions>
-                  <TextBox Text="{x:Bind ViewModel.Form.NewStep, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="A step, like Buy paint" FontFamily="{StaticResource Serif}" FontSize="{StaticResource FieldTextSmall}" />
-                  <Button Grid.Column="1" Style="{StaticResource GhostButton}" Command="{x:Bind ViewModel.Form.AddStepCommand, Mode=OneWay}" Content="Add" />
-                </Grid>
+              <StackPanel Spacing="{StaticResource SpaceGroup}" Visibility="{x:Bind m:Ui.Vis(ViewModel.Form.IsProject), Mode=OneWay}">
+                <StackPanel Spacing="{StaticResource SpaceRelated}">
+                  <TextBlock Text="HOW BIG IS IT?" Style="{StaticResource Kicker}" />
+                  <ItemsRepeater ItemsSource="{x:Bind ViewModel.Form.SizeOptions, Mode=OneWay}" ItemTemplate="{StaticResource FormChip}">
+                    <ItemsRepeater.Layout><UniformGridLayout MinItemWidth="60" MinColumnSpacing="{StaticResource SpaceRelated}" ItemsStretch="Fill" MaximumRowsOrColumns="3" /></ItemsRepeater.Layout>
+                  </ItemsRepeater>
+                  <TextBlock Text="{x:Bind ViewModel.Form.SizeNote, Mode=OneWay}" Style="{StaticResource Small}" />
+                </StackPanel>
+                <StackPanel Spacing="{StaticResource SpaceRelated}">
+                  <TextBlock Text="FINISH BY" Style="{StaticResource Kicker}" />
+                  <ItemsRepeater ItemsSource="{x:Bind ViewModel.Form.TargetOptions, Mode=OneWay}" ItemTemplate="{StaticResource FormChip}">
+                    <ItemsRepeater.Layout><UniformGridLayout MinItemWidth="70" MinColumnSpacing="{StaticResource SpaceRelated}" MinRowSpacing="{StaticResource SpaceRelated}" ItemsStretch="Fill" MaximumRowsOrColumns="3" /></ItemsRepeater.Layout>
+                  </ItemsRepeater>
+                </StackPanel>
+                <StackPanel Spacing="{StaticResource SpaceRelated}">
+                  <TextBlock Text="STEPS" Style="{StaticResource Kicker}" />
+                  <ItemsRepeater ItemsSource="{x:Bind ViewModel.Form.Steps, Mode=OneWay}">
+                    <ItemsRepeater.Layout><StackLayout Spacing="{StaticResource SpaceRelated}" /></ItemsRepeater.Layout>
+                    <ItemsRepeater.ItemTemplate>
+                      <DataTemplate x:DataType="p:StepEdit">
+                        <Grid ColumnSpacing="{StaticResource SpaceRelated}">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                          </Grid.ColumnDefinitions>
+                          <TextBox Style="{StaticResource Field}" Text="{x:Bind Text, Mode=TwoWay}" FontFamily="{StaticResource Serif}" FontSize="{StaticResource FieldTextSmall}" AutomationProperties.Name="Step" />
+                          <Button Grid.Column="1" Style="{StaticResource IconButton}" Command="{x:Bind Remove}" AutomationProperties.Name="Remove step">
+                            <FontIcon Glyph="&#xE711;" FontSize="{StaticResource IconInline}" />
+                          </Button>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsRepeater.ItemTemplate>
+                  </ItemsRepeater>
+                  <Grid ColumnSpacing="{StaticResource SpaceRelated}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox Style="{StaticResource Field}" Text="{x:Bind ViewModel.Form.NewStep, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="A step, like Buy paint" FontFamily="{StaticResource Serif}" FontSize="{StaticResource FieldTextSmall}"
+                             AutomationProperties.Name="New step" />
+                    <Button Grid.Column="1" Style="{StaticResource GhostButton}" Command="{x:Bind ViewModel.Form.AddStepCommand, Mode=OneWay}" Content="Add" />
+                  </Grid>
+                </StackPanel>
               </StackPanel>
 
               <TextBlock Text="{x:Bind ViewModel.Form.Note, Mode=OneWay}" Style="{StaticResource SayNote}" Visibility="{x:Bind m:Ui.Has(ViewModel.Form.Note), Mode=OneWay}" />
-              <TextBlock Text="{x:Bind ViewModel.Form.Error, Mode=OneWay}" Style="{StaticResource Small}" Foreground="{ThemeResource InkBrush}" Visibility="{x:Bind m:Ui.Has(ViewModel.Form.Error), Mode=OneWay}" />
-              <Grid ColumnSpacing="10">
+              <Grid ColumnSpacing="{StaticResource SpaceRelated}">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="*" />
                   <ColumnDefinition Width="*" />
